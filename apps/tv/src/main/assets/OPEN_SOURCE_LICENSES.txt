@@ -187,7 +187,7 @@ https://developer.android.com/jetpack/androidx/releases/exifinterface
 
 FongMi TV CatVod core — https://github.com/FongMi/TV
 GPL-3.0: third-party/GPL-3.0.txt
-The combined unreleased Banana TV source is GPL-3.0. Original MIT notices above are retained.
+The combined Banana TV source is GPL-3.0. Original MIT notices above are retained.
 Source changes and pinned upstream revision: media-core/README.md and media-core/upstream.json.
 
 OkHttp 4.12.0, Gson 2.11.0, Guava 33.3.1-android, Logger 2.2.0, AndroidX Preference/Startup:

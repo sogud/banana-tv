@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.1.12-dev — source preview
+## 0.1.13
+
+- Ship Web/PWA, Banana Server and Android TV together with shared source and playback packages.
+- Bring categories, filters and playback navigation to both clients. Keep TV direct playback available for compatible sources.
+- Start with empty subscriptions. Configure your own sources or pair with a self-hosted server.
+- Preserve the Android application ID and signing certificate from v0.1.12. Android version code is 15.
+
+## 0.1.12 — public preview
 
 - Add local media-source sampling and quality ranking, with a settings switch for preferred-source selection.
 - Prompt before switching a failed or stalled playback source; preserve progress and require matching film/episode metadata.

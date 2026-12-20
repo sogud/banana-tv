@@ -8,7 +8,7 @@
 Chinese menus, an adjustable dock, adaptive wallpapers and a matching screen saver.<br>
 Native Android. Open source. Built for the remote.
 
-[Build current source](#build) · [Legacy v0.1.11](https://github.com/sogud/banana-tv/releases/tag/v0.1.11) · [Install](#install) · [Agent guide](README.agents.md) · [中文](README.zh-CN.md)
+[Build current source](#build) · [Download v0.1.13](https://github.com/sogud/banana-tv/releases/tag/v0.1.13) · [Install](#install) · [Agent guide](README.agents.md) · [中文](README.zh-CN.md)
 
 <img src="docs/images/home-preview.svg" width="880" alt="Layout illustration with a clock, settings controls and four demo app tiles">
 
@@ -37,7 +37,7 @@ Use Node 24 and pnpm 11. Run `pnpm install --frozen-lockfile --ignore-scripts`, 
 
 **v0.1.11 is the first public preview.** It runs on the TV's existing Android firmware. It does not include a film catalog, streaming subscriptions, TVBox sources, or an in-app player. See [current limits](#compatibility-and-limits).
 
-## Source preview: 0.1.12-dev
+## Release 0.1.13
 
 The current source uses `com.sogud.bananatv` for its Java namespace, application ID and components. It installs as a new app; earlier package data, permissions, Home selection and screen saver setup are not migrated.
 
@@ -47,7 +47,7 @@ Long-press Back on Home for [full-screen wallpaper viewing](docs/wallpaper-peek.
 
 The source supports [in-app updates](docs/updates.md) with configurable HTTPS feeds, APK mirror fallback, hash/signature checks and system-confirmed installation. Automatic checks run at most daily. Domestic hosting is not deployed yet; the default falls back to GitHub. Bing downloads are opt-in and aerial streams run only when selected. Phone setup stays on the LAN.
 
-The unreleased source adds a native [media center](docs/media-center.md): a unified library, cross-source search, configurable API mirrors, QR phone setup, daily configuration refresh, Media3 playback and resume. **Without a local build configuration, the APK contains no subscriptions.** Add one at runtime in **影视 → 设置 → 来源配置**, using TV entry or a phone QR code. Private builds can read `banana-tv.config.json` automatically; see [subscription setup](docs/subscriptions.md). Use the empty example explicitly for public builds. Full offline catalogs remain available through [catalog setup](docs/source-catalog.md). Upstream configurations such as [qist/tvbox](https://github.com/qist/tvbox) are user-supplied; compatibility and availability vary. Private development directly reuses the existing JAR, JavaScript and Python runtimes. The completed independent HTTP transport remains in use; experimental replacements are excluded from the default build. The runtime is not GPL-free.
+Banana TV 0.1.13 adds a native [media center](docs/media-center.md): a unified library, cross-source search, configurable API mirrors, QR phone setup, daily configuration refresh, Media3 playback and resume. **Without a local build configuration, the APK contains no subscriptions.** Add one at runtime in **影视 → 设置 → 来源配置**, using TV entry or a phone QR code. Private builds can read `banana-tv.config.json` automatically; see [subscription setup](docs/subscriptions.md). Use the empty example explicitly for public builds. Full offline catalogs remain available through [catalog setup](docs/source-catalog.md). Upstream configurations such as [qist/tvbox](https://github.com/qist/tvbox) are user-supplied; compatibility and availability vary. Private development directly reuses the existing JAR, JavaScript and Python runtimes. The completed independent HTTP transport remains in use; experimental replacements are excluded from the default build. The runtime is not GPL-free.
 
 On paired devices, enter a PIN to switch to Banana mode. Use 退出模式 to lock it again. Web filters apply to the catalog. TV filters apply to loaded titles.
 
@@ -101,7 +101,7 @@ Physical-TV observations below predate the package rename. The new identity need
 | Wallpaper | First-draw and player-continuity probes passed before this packaging release. Hardware video layers can be absent from ADB captures; that is not proof of a black picture. |
 | TV integration | Native input/settings routes and system screen saver startup were checked on the development firmware. HDMI audio/video with a connected source, casting and Mi Home remote control remain unverified. |
 | Performance | The window requests 60 Hz; bundled video is 30 fps. Navigation samples are not a guarantee of steady 60 fps. |
-| Media center | The published preview launches apps. Unreleased source adds user-configured sources, native search/playback and resume; emulator movie playback passed. Physical-TV media acceptance is pending. |
+| Media center | Version 0.1.13 includes user-configured sources, native search/playback and resume; emulator movie playback passed. Physical-TV media acceptance is pending. |
 
 v0.1.11 adds the appearance, weather and remote settings described above. Its APK is build-checked; these new features still need physical-TV acceptance. The earlier 0.1.10 checks establish only the Home/integration baseline. Firmware-specific code stays limited to the tested profiles.
 

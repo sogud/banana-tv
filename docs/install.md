@@ -240,7 +240,7 @@ Use **恢复原功能** for one assignment or **恢复全部按键** for all of 
 
 The app can only receive keys Android forwards to accessibility services. Firmware-owned buttons may launch their original app before, or instead of, a key event. Learning a key does not establish successful global interception. Test with the physical remote in other apps; the new assignment UI has not yet passed this device check. No root, keylayout replacement, binary patch, bind mount or shell-command execution is included.
 
-## Unreleased configuration features
+## Configuration features
 
 Open **控制中心 → 手机配置** and scan the QR code from a phone on the same trusted LAN. The session expires after ten minutes and stops when the panel closes or Home relocks. It uses HTTP on the LAN; anyone with the temporary link can change these settings, so keep it private. It does not expose ADB or a shell. Photos are limited to 20 MB each, 40 million input pixels and 50 saved images; the app downsamples and re-encodes them without original metadata. Custom icons can target only discovered, installed applications.
 

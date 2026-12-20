@@ -26,8 +26,8 @@ android {
         resValue 'string', 'banana_home_hint', providers.gradleProperty('bananaHomeHint').getOrElse('')
         manifestPlaceholders.providerEnabled = false
         manifestPlaceholders.mediaProcess = mediaFixture ? "com.sogud.bananatv.mediatest" : ":media"
-        versionCode updateFixture ? providers.gradleProperty('updateFixtureCode').getOrElse('13').toInteger() : 13
-        versionName '0.1.12-dev'
+        versionCode updateFixture ? providers.gradleProperty('updateFixtureCode').getOrElse('13').toInteger() : 15
+        versionName '0.1.13'
         testInstrumentationRunner sourceHostReference ? 'com.sogud.bananatv.source.contract.HostContractProbe' : liveTvProbe ? 'com.sogud.bananatv.media.LiveTvPlaybackProbe' : updateFixture ? 'com.sogud.bananatv.UpdateIntegrationProbe' :
                 (mediaFixture ? 'com.sogud.bananatv.media.MediaIntegrationProbe' : 'com.sogud.bananatv.WallpaperStartupProbe')
     }

@@ -2,7 +2,7 @@
 
 The current source includes 20 wallpaper choices: eight landscape photographs, two painted landscapes, five original procedural styles, four still frames and one muted video loop from *Spring* (2019). Choose them from the thumbnail gallery in **设置 → 壁纸**. Home and the screen saver use the same selection. All media works offline.
 
-The photograph pack, thumbnail gallery, matching static screen saver and removal of the video's dark title fade are unreleased changes; the published 0.1.11 APK has the original ten options.
+The photograph pack, thumbnail gallery, matching static screen saver and removal of the video's dark title fade are included in 0.1.13. The 0.1.11 APK has the original ten options.
 
 ## Landscape photographs
 
