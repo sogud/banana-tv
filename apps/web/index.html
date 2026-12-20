@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#0c0e15" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Banana TV" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="/app.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png" />
+    <link rel="icon" type="image/png" href="/icon-192.png" />
+    <script type="module" src="/pwa.mjs"></script>
+    <title>Banana TV · 影视</title>
+    <link href="/style.css" rel="stylesheet" />
+    <script defer src="/hls.js"></script>
+    <script type="module" src="/client.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <img class="brandLogo" src="/icon-180.png" width="42" height="42" alt="Banana TV" />
+      <div id="browseNav" hidden>
+        <nav id="nav">
+          <button data-view="all">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10H15v-7H9v7H3Z" /></svg>首页
+          </button>
+          <button id="chartTab" data-view="charts">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10m7 10V4m7 16v-7" stroke-width="3"/></svg>榜单
+          </button>
+          <button data-view="recent">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg>继续观看
+          </button>
+          <button data-view="favorites">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4Q6 3 7 3H17Q18 3 18 4V21L12 16 6 21Z"/></svg>我的收藏
+          </button>
+        </nav>
+        <form id="search">
+          <input type="search" id="query" aria-label="搜索片名" placeholder="搜索片名" />
+          <button aria-label="搜索">
+            <svg viewBox="0 0 24 24">
+              <circle cx="10.5" cy="10.5" r="6.8" />
+              <path d="m16 16 5 5" />
+            </svg>
+          </button>
+        </form>
+      </div>
+      <button id="space" hidden>Banana 模式</button>
+      <button id="device" hidden>
+        <span id="profile"></span><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5" /></svg>
+      </button>
+    </header>
+    <dialog id="installHelp">
+      <form method="dialog">
+        <img src="/icon-180.png" width="64" height="64" alt="" />
+        <h2>把 Banana TV 放到主屏幕</h2>
+        <ol>
+          <li>在 Safari 打开本页，轻点“共享”。</li>
+          <li>选择“添加到主屏幕”。找不到时，点“编辑操作”添加。</li>
+          <li>如果有“作为网页 App 打开”，请开启它，再点“添加”。</li>
+        </ol>
+        <p>从主屏幕首次打开时可能需要重新登录。播放时请保持 Mac mini 在线。</p>
+        <button class="primary">知道了</button>
+      </form>
+    </dialog>
+    <dialog id="unlock">
+      <form id="pinForm">
+        <h2>进入 Banana 模式</h2>
+        <p>退出后自动锁定，收藏与观看记录独立保存。</p>
+        <input
+          id="pass"
+          type="password"
+          autocomplete="off"
+          inputmode="numeric"
+          pattern="[0-9]{4,8}"
+          placeholder="模式 PIN"
+          required
+        />
+        <p id="pinError" role="alert"></p>
+        <div class="actions">
+          <button type="button" id="cancelPin">取消</button><button class="primary">解锁</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="settings">
+      <div class="heading">
+        <h2 id="manageTitle">管理中心</h2>
+        <button id="close" aria-label="关闭">×</button>
+      </div>
+      <div id="tabs" class="rail">
+        <button data-tab="devices">设备</button><button data-tab="sources">数据源</button
+        ><button data-tab="prefs">播放</button><button data-tab="account">账号</button
+        ><button data-tab="system">服务</button>
+      </div>
+      <p id="feedback" role="status"></p>
+      <div id="panels">
+        <section id="devices">
+          <button data-install hidden>添加到主屏幕</button>
+          <h3>添加电视</h3>
+          <p>
+            电视会自动查找同一局域网的服务。用手机扫码确认，或生成一次性配对码。找不到时可手动输入下方地址。
+          </p>
+          <b id="address"></b><button id="invite" class="primary">生成电视配对码</button
+          ><output id="pairCode"></output>
+          <h3>已登录设备</h3>
+          <div id="deviceList"></div>
+        </section>
+        <section id="sourcePanel">
+          <h3 id="sourceHeading">媒体来源</h3>
+          <small id="engine" hidden>Banana 插件引擎</small>
+          <details id="addSource">
+            <summary>添加来源或媒体库</summary>
+            <form id="subscribe">
+              <select name="type" aria-label="来源类型" id="sourceType">
+                <option value="webdav">WebDAV</option>
+                <option value="openlist">OpenList · WebDAV</option>
+                <option value="jellyfin">Jellyfin</option>
+                <option value="cms" selected>影视 · MacCMS</option>
+                <option value="m3u">直播 · M3U / TXT</option></select
+              ><input name="name" placeholder="订阅名称" maxlength="48" required /><input
+                type="url"
+                name="url"
+                placeholder="HTTPS 订阅地址"
+                required
+              />
+              <div id="credentials" hidden>
+                <input name="user" autocomplete="off" placeholder="用户名（可选）" maxlength="96" />
+                <input
+                  name="password"
+                  autocomplete="off"
+                  type="password"
+                  placeholder="应用密码（可选）"
+                  maxlength="256"
+                />
+                <small id="libraryHelp"></small>
+              </div>
+              <button class="primary">检测首帧并保存</button>
+            </form>
+          </details>
+          <details id="batchBox">
+            <summary>批量导入</summary>
+            <p>
+              粘贴 TVBox JSON、每行一个 MacCMS 地址或「名称,地址」。远程配置使用下方的读取按钮。只接受 HTTPS
+              数据接口，不执行脚本和 JAR。
+            </p>
+            <textarea
+              rows="4"
+              id="batchText"
+              maxlength="1048576"
+              placeholder="粘贴配置或地址"
+              aria-label="批量订阅内容"
+            ></textarea>
+            <div class="actions">
+              <label class="pick"
+                >打开文件<input type="file" id="batchFile" accept=".json,.txt" hidden /></label
+              ><button id="fetchBox">读取配置网址</button><button id="batchPreview">预览</button>
+            </div>
+            <p id="previewNote" role="status"></p>
+            <div id="candidates"></div>
+            <button id="importAll" class="primary" hidden>检测并添加选中项</button>
+          </details>
+          <div class="overview"><b id="summary"></b><button id="refresh">刷新状态</button></div>
+          <div id="metrics"></div>
+          <div id="sourceTools" hidden>
+            <div class="sourceFilter">
+              <input id="sourceQuery" type="search" placeholder="搜索来源" aria-label="搜索来源" /><select
+                id="sourceState"
+                aria-label="来源状态"
+              >
+                <option value="all">全部</option>
+                <option value="ready">可选</option>
+                <option value="failed">待复检</option>
+                <option value="off">未启用</option>
+              </select>
+            </div>
+            <div class="overview">
+              <small id="sourceCount"></small><button id="retryFailed">复检失败项</button>
+            </div>
+          </div>
+          <div id="batchStatus" hidden>
+            <div class="overview">
+              <b id="batchProgress" role="status"></b><button id="cancelBatch">停止</button>
+            </div>
+            <div id="batchErrors"></div>
+          </div>
+          <div id="sourceList"></div>
+        </section>
+        <section id="prefs">
+          <h3>播放偏好</h3>
+          <form id="playSettings">
+            <label
+              >优先清晰度<select id="quality">
+                <option>自动</option>
+                <option>4K</option>
+                <option>1080P</option>
+                <option>720P</option>
+              </select></label
+            >
+            <label><input type="checkbox" id="switchLine" />播放失败自动切换线路</label>
+            <label><input type="checkbox" id="nextEpisode" />自动播放下一集</label>
+            <label><input type="checkbox" id="autoCheck" />定期复查失效来源</label
+            ><button class="primary">保存设置</button>
+          </form>
+        </section>
+        <section id="account">
+          <h3 id="usernameLabel"></h3>
+          <form id="change">
+            <input
+              name="current"
+              type="password"
+              autocomplete="current-password"
+              placeholder="当前密码"
+              required
+            /><input
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              minlength="8"
+              placeholder="新密码，至少 8 位"
+            /><input
+              name="pin"
+              inputmode="numeric"
+              type="password"
+              autocomplete="off"
+              pattern="[0-9]{4,8}"
+              placeholder="新 PIN，4 至 8 位数字"
+            />
+            <p>留空的项目保持不变。修改密码会退出其他设备。</p>
+            <button>保存并退出 Banana 模式</button>
+          </form>
+        </section>
+        <section id="system">
+          <h3>服务状态</h3>
+          <div id="service"></div>
+          <h3>媒体缓存</h3>
+          <p id="storage"></p>
+          <label
+            >缓存上限<select id="capacity">
+              <option value="1">1 GB</option>
+              <option value="3">3 GB（默认）</option>
+              <option value="5">5 GB</option>
+            </select></label
+          >
+          <p>Web 和电视共用服务器缓存。优先清理最久没用的海报和点播片段，直播不缓存。</p>
+          <button id="purgeMedia">清空媒体缓存</button>
+          <h3>片单目录</h3>
+          <p>清理只移除未收藏且无进度的临时记录。完整电影和剧集索引、账号和来源都会保留。</p>
+          <button id="purge">清理目录缓存</button>
+        </section>
+      </div>
+      <button id="logout">退出登录</button>
+    </dialog>
+    <dialog id="picker" aria-labelledby="pickerTitle">
+      <div class="heading">
+        <h2 id="pickerTitle"></h2>
+        <button id="dismissPicker" aria-label="关闭">×</button>
+      </div>
+      <button id="status" hidden></button>
+      <div id="pickerList"></div>
+    </dialog>
+    <main>
+      <section id="connect" hidden>
+        <div class="pair-art">
+          <svg viewBox="0 0 80 64" aria-hidden="true">
+            <rect x="4" y="4" width="68" height="44" rx="7" />
+            <path d="M25 58h26M38 48v10M32 17v17l15-8Z" />
+          </svg>
+        </div>
+        <h1 id="welcome">登录 Banana TV</h1>
+        <p id="hint">登录后即可管理设备和进入 Banana 模式。</p>
+        <form id="pair" hidden novalidate>
+          <input
+            name="username"
+            autocomplete="username"
+            placeholder="用户名或邮箱"
+            autocapitalize="none"
+            spellcheck="false"
+            minlength="2"
+            maxlength="80"
+            required
+          />
+          <input
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            minlength="8"
+            maxlength="128"
+            placeholder="密码，至少 8 位"
+            required
+          />
+          <input
+            name="pin"
+            id="newPin"
+            type="password"
+            inputmode="numeric"
+            autocomplete="off"
+            pattern="[0-9]{4,8}"
+            placeholder="模式 PIN，4 至 8 位数字"
+          />
+          <div id="formError" role="alert" hidden></div>
+          <label><input id="remember" type="checkbox" checked /> 在此设备保持登录</label>
+          <button class="primary" id="sign">登录</button>
+        </form>
+        <button data-install hidden>添加到主屏幕</button>
+      </section>
+      <section id="library" hidden>
+        <div class="toolbar">
+          <div class="rail" id="categories"></div>
+          <select hidden id="sources" aria-label="媒体来源"></select
+          ><button id="pickSource">全部来源</button>
+        </div>
+        <div class="rail" id="history"></div>
+        <div id="shelves"></div>
+        <section id="rankings" hidden>
+          <div id="boards" class="rail"></div>
+          <div id="chartFilters" class="rail"></div>
+          <p id="chartHint"></p>
+          <div id="rankingRows"></div>
+        </section>
+
+        <template id="filterIcon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 7h3m6 0h11M2 17h11m6 0h3"/>
+            <circle cx="8" cy="7" r="2.7"/><circle cx="16" cy="17" r="2.7"/>
+          </svg>
+        </template>
+        <div class="heading">
+          <h1 id="collection">精选片单</h1>
+          <div id="filters" aria-label="影片筛选"></div>
+        </div>
+        <div id="activeFilters" class="rail" aria-label="已选条件"></div>
+        <div id="cards"></div>
+        <div id="pages">
+          <button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button>
+        </div>
+        <footer id="credits">
+          Information courtesy of IMDb (<a href="https://www.imdb.com/" rel="noreferrer" target="_blank"
+            >https://www.imdb.com</a
+          >). Used with permission. ·
+          <a href="https://www.tvmaze.com/" rel="noreferrer" target="_blank">TVmaze</a> ·
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noreferrer" target="_blank"
+            >CC BY-SA</a
+          >
+        </footer>
+      </section>
+      <section id="detail" hidden>
+        <button id="back">‹ 返回片单</button>
+        <div id="stage">
+          <div id="preview"></div>
+          <video controls playsinline preload="auto" hidden></video>
+          <div id="loading" role="status" hidden>正在加载…</div>
+          <button id="play" class="primary" hidden>播放</button>
+        </div>
+        <div id="watchInfo">
+          <h1 id="title"></h1>
+          <p id="description"></p>
+          <div id="showInfo" hidden></div>
+          <div id="choices">
+            <select hidden id="episode" aria-label="选集"></select
+            ><select hidden id="line" aria-label="线路"></select>
+            <div id="lineBlock">
+              <h2>播放线路</h2>
+              <div id="routes" class="rail"></div>
+            </div>
+            <div id="episodeBlock">
+              <div class="heading">
+                <h2>选集</h2>
+                <button id="allEpisodes"></button>
+              </div>
+              <div id="episodeGrid"></div>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="favorite">收藏</button>
+            <button id="nextClip">下一集 ›</button>
+          </div>
+        </div>
+      </section>
+      <aside id="connection" hidden>
+        <h2>暂时连不上 Banana TV</h2>
+        <p>请检查 Wi-Fi，并确认 Mac mini 已开机。</p>
+        <button id="reconnect" class="primary">重新连接</button>
+      </aside>
+      <p role="status" id="notice"></p>
+    </main>
+  </body>
+</html>

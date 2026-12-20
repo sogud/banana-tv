@@ -10,7 +10,7 @@
 | --- | --- |
 | TVBox / CatVod JSON 配置，顶层包含 `sites` | **影视 → 设置 → 来源配置**。一个配置可以包含多个内容来源。 |
 | 多线路／仓库索引，顶层包含 `urls` | 当前不能直接导入。先选择其中一个条目，导入该条目指向的、带 `sites` 的配置地址。 |
-| 直播 M3U / TVBox TXT 列表 | **影视 → 直播 → 直播订阅**。与点播影视分开配置。 |
+| 直播 M3U / TVBox TXT 列表 | 仅用于保留直播模块的构建。默认影视首页没有直播入口。 |
 | XMLTV / XMLTV.gz 节目单 | 直播订阅中的节目单选项，可留空。 |
 | 某个网站的影片页、GitHub 文件浏览页、单个 MP4 / M3U8 视频地址 | 不能作为影视配置地址导入。 |
 | 本地 `banana-tv.config.json` | 放在项目根目录供编译读取；不是电视要导入的 TVBox 配置。 |
@@ -138,20 +138,20 @@ TVBox 配置格式相同，不代表所有脚本都兼容。Node.js 来源、加
 ### 编译
 
 ```sh
-./gradlew --no-daemon :app:assembleDebug
+./gradlew --no-daemon :tv:assembleDebug
 ```
 
 也可以从仓库外读取配置：
 
 ```sh
-./gradlew --no-daemon :app:assembleDebug \
+./gradlew --no-daemon :tv:assembleDebug \
   -PsubscriptionsConfig=/absolute/path/to/banana-tv.config.json
 ```
 
 指定了不存在的文件时，构建会报错，不会悄悄改成空白包。公开构建可以明确选择空白示例，避免本地私有配置影响产物：
 
 ```sh
-./gradlew --no-daemon :app:assembleDebug \
+./gradlew --no-daemon :tv:assembleDebug \
   -PsubscriptionsConfig=banana-tv.config.example.json
 ```
 

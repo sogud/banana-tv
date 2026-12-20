@@ -7,10 +7,10 @@ Banana TV 是原生 Android TV 桌面与影视应用，运行在电视现有的 
 准备 JDK 17、Android SDK Platform 35 和 Build Tools 34.0.0。设置 `JAVA_HOME`、`ANDROID_HOME` 后，在项目根目录运行：
 
 ```sh
-./gradlew --no-daemon :app:assembleDebug
+./gradlew --no-daemon :tv:assembleDebug
 ```
 
-安装包位于 `app/build/outputs/apk/debug/app-debug.apk`。源码包名为 `com.sogud.bananatv`。GitHub 的旧版 v0.1.11 不包含当前影视、直播等开发中功能。
+安装包位于 `apps/tv/build/outputs/apk/debug/tv-debug.apk`。源码包名为 `com.sogud.bananatv`。GitHub 的旧版 v0.1.11 不包含当前影视、直播等开发中功能。
 
 ## 安装到电视
 
@@ -18,7 +18,7 @@ Banana TV 是原生 Android TV 桌面与影视应用，运行在电视现有的 
 
 ```sh
 adb connect TV_IP:5555
-adb -s TV_IP:5555 install -r app/build/outputs/apk/debug/app-debug.apk
+adb -s TV_IP:5555 install -r apps/tv/build/outputs/apk/debug/tv-debug.apk
 adb -s TV_IP:5555 shell am start -n com.sogud.bananatv/.MainActivity
 ```
 
@@ -27,7 +27,6 @@ adb -s TV_IP:5555 shell am start -n com.sogud.bananatv/.MainActivity
 ## 配置内容
 
 - **影视**：影视 → 设置 → 来源配置 → 扫码配置来源，手机填写 TVBox / CatVod JSON 配置地址。[完整接入步骤与格式说明](subscriptions.md#手机扫码接入)。
-- **直播**：影视 → 直播 → 直播订阅，添加 M3U / TVBox TXT 地址。
 - **主屏幕**：长按 OK 或按菜单键，整理应用与文件夹；控制中心 → 手机配置，可以从手机操作。
 - **私有打包**：在根目录放置 `banana-tv.config.json`，之后编译会自动内置订阅。[生成配置文件](subscriptions.md)。
 

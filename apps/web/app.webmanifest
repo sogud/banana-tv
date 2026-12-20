@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "Banana TV",
+  "short_name": "Banana TV",
+  "description": "找片、选集、继续观看",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0c0e15",
+  "theme_color": "#0c0e15",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

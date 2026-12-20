@@ -69,7 +69,7 @@ androidComponents {
 // Explicit private compatibility inputs; excluded from default tests and release AAR.
 if (providers.gradleProperty('jarReferenceFixture').isPresent()) {
     android.sourceSets.androidTest.assets.srcDir '../data/runtime-rewrite/jar-reference-assets'
-    android.sourceSets.androidTest.java.srcDir '../app/src/catvodBridge/java'
+    android.sourceSets.androidTest.java.srcDir '../apps/tv/src/catvodBridge/java'
 }
 
 android.sourceSets.androidTest.java.srcDir '../tools/fixtures/player/java'

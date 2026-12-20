@@ -1,0 +1,256 @@
+plugins {
+    id 'com.android.application'
+}
+
+def providerHost = providers.gradleProperty('providerHost').isPresent()
+def mediaFixture = providers.gradleProperty('mediaFixture').isPresent()
+def independentSources = providers.gradleProperty('independentSources').isPresent()
+if (independentSources && !mediaFixture) throw new GradleException('Independent source integration currently requires the disposable media fixture.')
+def updateFixture = providers.gradleProperty('updateFixture').isPresent()
+def liveTvProbe = providers.gradleProperty('liveTvProbe').isPresent()
+def sourceHostReference = providers.gradleProperty('sourceHostReference').isPresent()
+if (sourceHostReference && !mediaFixture) throw new GradleException('Source host reference checks require the disposable media fixture.')
+if (liveTvProbe && (mediaFixture || updateFixture)) throw new GradleException('Live TV checks cannot use fixture builds.')
+if (mediaFixture && updateFixture) throw new GradleException('Select one fixture build at a time.')
+
+android {
+    namespace 'com.sogud.bananatv'
+    compileSdk 35
+    testBuildType = (mediaFixture || updateFixture) ? 'debug' : 'release'
+
+    defaultConfig {
+        applicationId 'com.sogud.bananatv'
+        minSdk 28
+        targetSdk 34
+        // Optional private LAN fallback for routers that filter multicast.
+        resValue 'string', 'banana_home_hint', providers.gradleProperty('bananaHomeHint').getOrElse('')
+        manifestPlaceholders.providerEnabled = false
+        manifestPlaceholders.mediaProcess = mediaFixture ? "com.sogud.bananatv.mediatest" : ":media"
+        versionCode updateFixture ? providers.gradleProperty('updateFixtureCode').getOrElse('13').toInteger() : 13
+        versionName '0.1.12-dev'
+        testInstrumentationRunner sourceHostReference ? 'com.sogud.bananatv.source.contract.HostContractProbe' : liveTvProbe ? 'com.sogud.bananatv.media.LiveTvPlaybackProbe' : updateFixture ? 'com.sogud.bananatv.UpdateIntegrationProbe' :
+                (mediaFixture ? 'com.sogud.bananatv.media.MediaIntegrationProbe' : 'com.sogud.bananatv.WallpaperStartupProbe')
+    }
+
+    def signingVariables = ['BANANA_TV_KEYSTORE', 'BANANA_TV_STORE_PASSWORD',
+            'BANANA_TV_KEY_ALIAS', 'BANANA_TV_KEY_PASSWORD']
+    def signingValues = signingVariables.collect { System.getenv(it) }
+    def hasSigning = signingValues.every { it != null && !it.isEmpty() }
+    if (signingValues.any { it != null && !it.isEmpty() } && !hasSigning) {
+        throw new GradleException('Set all four BANANA_TV signing variables, or leave them all unset.')
+    }
+    signingConfigs {
+        if (hasSigning) {
+            distribution {
+                storeFile file(signingValues[0])
+                storePassword signingValues[1]
+                keyAlias signingValues[2]
+                keyPassword signingValues[3]
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            if (providers.gradleProperty('tvPreview').isPresent()) {
+                applicationIdSuffix ".preview"
+                resValue 'string', 'app_name', 'Banana TV 预览'
+            }
+            if (providerHost) {
+                applicationIdSuffix ".provider"
+                manifestPlaceholders.providerEnabled = true
+            }
+            if (updateFixture) {
+                applicationIdSuffix ".updatetest"
+                resValue 'string', 'app_name', 'Banana TV 更新测试'
+            }
+            if (mediaFixture) {
+                applicationIdSuffix ".mediatest"
+                resValue 'string', 'app_name', 'Banana TV 测试'
+            }
+        }
+        release {
+            if (hasSigning) signingConfig signingConfigs.distribution
+            minifyEnabled false
+        }
+        guard {
+            initWith release
+            versionNameSuffix '-guard'
+            matchingFallbacks = ['release']
+        }
+    }
+
+    compileOptions {
+        coreLibraryDesugaringEnabled true
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.8.0'
+    if (independentSources) {
+        implementation project(':source-jar')
+        implementation project(':source-script')
+        implementation project(':source-python')
+    } else {
+        implementation project(':media-core')
+    }
+    implementation project(':source-runtime')
+    implementation 'androidx.media3:media3-ui:1.8.1'
+    implementation 'androidx.media3:media3-exoplayer-hls:1.8.1'
+    implementation 'androidx.media3:media3-exoplayer-dash:1.8.1'
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation 'androidx.exifinterface:exifinterface:1.4.2'
+    implementation 'androidx.media3:media3-exoplayer:1.8.1'
+    implementation 'androidx.media3:media3-datasource:1.8.1'
+    implementation 'androidx.media3:media3-database:1.8.1'
+    implementation 'org.nanohttpd:nanohttpd:2.3.1'
+    implementation 'com.google.zxing:core:3.5.3'
+    if (sourceHostReference) androidTestImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
+}
+
+if (sourceHostReference) {
+    android.sourceSets.androidTest.java.srcDir '../../tools/fixtures/source-host/java'
+}
+
+// Keep the legacy Init ABI out of the app class path: only a matched JAR sees this parent.
+def bridgeClasses = layout.buildDirectory.dir('catvodBridge/classes')
+def bridgeAssets = layout.buildDirectory.dir('generated/catvodBridgeAssets')
+def compileCatVodBridge = tasks.register('compileCatVodBridge', JavaCompile) {
+    source = fileTree('src/catvodBridge/java') { include '**/*.java' }
+    classpath = files(android.bootClasspath)
+    destinationDirectory = bridgeClasses
+    sourceCompatibility = '1.8'
+    targetCompatibility = '1.8'
+}
+def catVodBridgeJar = tasks.register('catVodBridgeJar', Jar) {
+    dependsOn compileCatVodBridge
+    from bridgeClasses
+    archiveFileName = 'bridge-classes.jar'
+    destinationDirectory = layout.buildDirectory.dir('catvodBridge')
+}
+def dexCatVodBridge = tasks.register('dexCatVodBridge', JavaExec) {
+    dependsOn catVodBridgeJar
+    classpath = files(new File(android.sdkDirectory, 'build-tools/34.0.0/lib/d8.jar'))
+    mainClass = 'com.android.tools.r8.D8'
+    inputs.file(catVodBridgeJar.flatMap { it.archiveFile })
+    outputs.file(bridgeAssets.map { it.file('catvod-host.jar') })
+    doFirst {
+        bridgeAssets.get().asFile.mkdirs()
+        args = ['--min-api', '28', '--output', bridgeAssets.get().file('catvod-host.jar').asFile.absolutePath,
+                catVodBridgeJar.get().archiveFile.get().asFile.absolutePath]
+    }
+}
+if (liveTvProbe) {
+    android.sourceSets.androidTest.manifest.srcFile 'src/liveTvTest/AndroidManifest.xml'
+}
+android.sourceSets.main.assets.srcDir(bridgeAssets)
+tasks.named('preBuild').configure { dependsOn dexCatVodBridge }
+
+// Select exactly one backend; the UI, cache, ranking and player are shared.
+android.sourceSets.main.java.srcDir(independentSources ? 'src/independent/java' : 'src/legacy/java')
+
+if (independentSources) {
+    android.sourceSets.androidTest.java.srcDir 'src/independentAndroidTest/java'
+    android.sourceSets.androidTest.assets.srcDir '../../tools/fixtures/python-source'
+}
+
+// Public builds always use an empty catalog. Private inputs stay outside version control.
+def privateMediaSources = providers.gradleProperty('privateMediaSources')
+def catalogInput = privateMediaSources.isPresent() ? file(privateMediaSources.get()) : file('catalog/public.json')
+// Explicit personal builds contain only the separately signed TV envelope.
+def privateTvBundle = providers.gradleProperty('privateTvBundle').getOrElse('false').toBoolean()
+def catalogAssets = layout.buildDirectory.dir('generated/mediaCatalogAssets')
+def prepareMediaCatalog = tasks.register('prepareMediaCatalog', Sync) {
+    inputs.file(catalogInput)
+    from(rootProject.file('packages/sources/catalog.pub'))
+    from(catalogInput) { rename { 'media-sources.json' } }
+    if (privateTvBundle) {
+        if (privateMediaSources.isPresent()) throw new GradleException('Select one TV catalog')
+        def signed = rootProject.file(providers.gradleProperty('tvBundlePath').getOrElse('packages/sources/catalog.bundle'))
+        def runtime = rootProject.file('data/runtime-rewrite/jar-reference-assets/pinned-source.jar')
+        inputs.file(signed)
+        from(runtime)
+        doLast {
+            def reader = new groovy.json.JsonSlurper()
+            def envelope = reader.parse(signed)
+            def data = reader.parse(envelope.payload.decodeBase64())
+            if (!data.tv?.signature || !data.tv?.payload) throw new GradleException('Missing signed TV catalog')
+            new File(catalogAssets.get().asFile,'tv.bundle').text = groovy.json.JsonOutput.toJson(data.tv)
+        }
+    }
+    inputs.property('privateTvBundle',privateTvBundle)
+    into(catalogAssets)
+    doFirst {
+        def catalog = new groovy.json.JsonSlurper().parse(catalogInput)
+        if (!(catalog.sites instanceof List) || catalog.sites.size() > 500)
+            throw new GradleException('Media catalog must contain a sites array with at most 500 entries.')
+        if (!privateMediaSources.isPresent() && catalog.sites.size() != 0)
+            throw new GradleException('Public builds must not bundle media sources.')
+    }
+}
+android.sourceSets.main.assets.srcDir(catalogAssets)
+tasks.named('preBuild').configure { dependsOn prepareMediaCatalog }
+
+// An ignored local file supplies defaults; absent files produce an empty public APK.
+def subscriptionsProperty = providers.gradleProperty('subscriptionsConfig')
+def subscriptionsInput = rootProject.file(subscriptionsProperty.getOrElse('banana-tv.config.json'))
+def subscriptionAssets = layout.buildDirectory.dir('generated/subscriptionAssets')
+def prepareSubscriptions = tasks.register('prepareSubscriptions') {
+    inputs.files(subscriptionsInput.isFile() ? files(subscriptionsInput) : files())
+    inputs.property('hasConfig', subscriptionsInput.isFile())
+    inputs.property('explicitConfig', subscriptionsProperty.isPresent())
+    inputs.property('hasLegacyCatalog', privateMediaSources.isPresent())
+    outputs.dir(subscriptionAssets)
+    doLast {
+        if (subscriptionsProperty.isPresent() && !subscriptionsInput.isFile())
+            throw new GradleException('The subscriptionsConfig file does not exist.')
+        def value = [:]
+        if (subscriptionsInput.isFile()) {
+            try { value = new groovy.json.JsonSlurper().parse(subscriptionsInput) }
+            catch (Exception ignored) { throw new GradleException('Subscription configuration is not valid JSON.') }
+        }
+        if (!(value instanceof Map) || value.keySet().any { !['media', 'live'].contains(it) })
+            throw new GradleException('Subscription configuration supports only media and live sections.')
+        def media = value.get('media', [:]), live = value.get('live', [:])
+        if (!(media instanceof Map) || media.keySet().any { it != 'subscription' }
+                || !(live instanceof Map) || live.keySet().any { !['subscriptions', 'epg'].contains(it) })
+            throw new GradleException('Invalid subscription configuration fields.')
+        def address = { raw, label ->
+            if (!(raw instanceof String)) throw new GradleException(label + ' must be a URL string.')
+            def text = raw.trim()
+            if (text.isEmpty()) return ''
+            try {
+                def uri = new URI(text)
+                if (text.length() > 4096 || !['http', 'https'].contains(uri.scheme?.toLowerCase()) || !uri.host)
+                    throw new IllegalArgumentException()
+            } catch (Exception ignored) {
+                throw new GradleException(label + ' must be an HTTP(S) URL; its value is omitted for privacy.')
+            }
+            return text
+        }
+        def mediaUrl = address(media.get('subscription', ''), 'media.subscription')
+        def urls = live.get('subscriptions', [])
+        if (!(urls instanceof List) || urls.size() > 6)
+            throw new GradleException('live.subscriptions must be a list of at most six URLs.')
+        def playlists = []
+        for (def item : urls) {
+            def url = address(item, 'live.subscriptions entry')
+            if (url.isEmpty()) throw new GradleException('Remove empty entries from live.subscriptions.')
+            if (!playlists.contains(url)) playlists.add(url)
+        }
+        if (playlists.join('\n').length() > 8192) throw new GradleException('Live subscription URLs exceed 8192 characters.')
+        def epg = address(live.get('epg', ''), 'live.epg')
+        if (!mediaUrl.isEmpty() && privateMediaSources.isPresent())
+            throw new GradleException('Choose media.subscription or privateMediaSources, not both.')
+        def config = [media: [subscription: mediaUrl], live: [subscriptions: playlists, epg: epg]]
+        def output = subscriptionAssets.get().file('subscriptions.json').asFile
+        output.parentFile.mkdirs()
+        output.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(config)), 'UTF-8')
+        if (!mediaUrl.isEmpty() || !playlists.isEmpty()) logger.lifecycle('Bundled subscriptions enabled: this APK contains private configuration.')
+    }
+}
+android.sourceSets.main.assets.srcDir(subscriptionAssets)
+tasks.named('preBuild').configure { dependsOn prepareSubscriptions }

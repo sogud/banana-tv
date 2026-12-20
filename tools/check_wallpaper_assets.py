@@ -22,7 +22,7 @@ def webp_size(path):
 
 
 def validate(project):
-    resource_root = project / "app/src/main/res"
+    resource_root = project / "apps/tv/src/main/res"
     document = ET.parse(resource_root / "values/wallpapers.xml").getroot()
     arrays = {element.attrib["name"]: [item.text for item in element] for element in document}
     images = arrays["wallpaper_images"]
@@ -40,7 +40,7 @@ def validate(project):
         require(len(matches) == 1, f"Missing or ambiguous wallpaper resource: {reference}")
 
     manifest = project / "wallpaper-sources.json"
-    require(manifest.read_bytes() == (project / "app/src/main/assets/wallpaper-sources.json").read_bytes(),
+    require(manifest.read_bytes() == (project / "apps/tv/src/main/assets/wallpaper-sources.json").read_bytes(),
             "Source and APK provenance differ")
     records = json.loads(manifest.read_text())
     landscape_bytes = 0
@@ -72,10 +72,10 @@ def validate(project):
     require(landscape_bytes < 12 * 1024 * 1024, "Wallpaper pack exceeds 12 MiB")
     require(webp_size(resource_root / "drawable-nodpi/preview_mountain.webp") == (320, 180),
             "Oversized video preview")
-    video = json.loads((project / "app/src/main/assets/video-wallpaper-source.json").read_text())
+    video = json.loads((project / "apps/tv/src/main/assets/video-wallpaper-source.json").read_text())
     for file_field, hash_field in [("video_file", "video_sha256"), ("poster_file", "poster_sha256"),
                                    ("thumbnail_file", "thumbnail_sha256")]:
-        path = project / "app/src/main" / video[file_field]
+        path = project / "apps/tv/src/main" / video[file_field]
         require(hashlib.sha256(path.read_bytes()).hexdigest() == video[hash_field],
                 f"Video/poster hash mismatch: {video[file_field]}")
     print(f"PASS: {len(images)} compatible slots, {ultra_hd} UHD images, {illustrations} UHD illustrations, "

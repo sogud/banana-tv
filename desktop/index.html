@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' mygo: https: http:; media-src https: http:; style-src 'self' mygo:; script-src 'self' mygo:;">
+  <title>Banana TV</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5a1 1 0 0 0-1 1v11a1 1 0 0 0 1.5.9l9.5-5.5a1 1 0 0 0 0-1.8L8.5 5.6a1 1 0 0 0-.5-.1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12m6-12v12" stroke-width="3"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M9.6 14.4 14.4 9.6M8.3 16.9l-1.1 1.1a3.2 3.2 0 0 1-4.5-4.5l4.1-4.1a3.2 3.2 0 0 1 4.5 0m1.4 5.2a3.2 3.2 0 0 0 4.5 0l4.1-4.1a3.2 3.2 0 0 0-4.5-4.5l-1.1 1.1"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M8 4v4m8 2v4m-5 2v4" stroke-width="2.6"/></symbol>
+    <symbol id="i-source" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2.5"/><path d="M8 9h8m-8 4h8m-8 3h4"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19 6v5h-5m4.6-.5A7 7 0 1 0 18.5 16"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4.5 4.5"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3.5 10 8.5-7 8.5 7v9.5a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1Z"/></symbol>
+    <symbol id="i-live" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="M8 21h8"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m10 9 5 3-5 3Z"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 10h4l4-4v12l-4-4H4zM16 9a4 4 0 0 1 0 6m2.5-8.5a7.5 7.5 0 0 1 0 11"/></symbol>
+    <symbol id="i-muted" viewBox="0 0 24 24"><path d="M4 10h4l4-4v12l-4-4H4zM16 10l4 4m0-4-4 4"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M9 5H5v4m10-4h4v4m0 6v4h-4m-6 0H5v-4"/></symbol>
+    <symbol id="i-unfull" viewBox="0 0 24 24"><path d="M5 9h4V5m6 0v4h4m0 6h-4v4m-6 0v-4H5"/></symbol>
+  </svg>
+  <header class="masthead">
+    <div class="home-heading" id="homeHeading">
+      <div class="brand">Banana TV</div>
+      <div class="actions home-tools">
+        <button class="quiet" type="button" data-open="openVideo"><svg class="glyph" aria-hidden="true"><use href="#i-link"/></svg>打开视频</button>
+        <button class="quiet icon" type="button" data-open="appearance" title="外观" aria-label="外观"><svg class="glyph" aria-hidden="true"><use href="#i-settings"/></svg></button>
+      </div>
+    </div>
+    <div class="watch-heading" id="watchHeading" hidden>
+      <button class="quiet back" id="back" type="button"><svg class="glyph" aria-hidden="true"><use href="#i-left"/></svg>返回</button>
+      <h1 id="title"></h1>
+      <p id="status" role="status"></p>
+    </div>
+  </header>
+  <aside class="sidebar" id="sidebar" aria-label="侧边栏">
+    <label class="search" id="searchBox" hidden><svg class="glyph" aria-hidden="true"><use href="#i-search"/></svg><input id="search" type="search" placeholder="搜索节目" aria-label="搜索节目"></label>
+    <nav class="side-nav" aria-label="浏览">
+      <button class="quiet" type="button" data-section="home" aria-current="page"><svg class="glyph" aria-hidden="true"><use href="#i-home"/></svg>首页</button>
+      <button class="quiet" type="button" data-section="live"><svg class="glyph" aria-hidden="true"><use href="#i-live"/></svg>电视直播</button>
+      <button class="quiet" type="button" data-section="video"><svg class="glyph" aria-hidden="true"><use href="#i-film"/></svg>影视</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="source-tools">
+        <button class="quiet picker-trigger" type="button" id="sourceChoice" aria-expanded="false" aria-controls="sourceMenu">
+          <svg class="glyph" aria-hidden="true"><use href="#i-source"/></svg>
+          <span id="sourceLabel">订阅</span>
+          <svg class="glyph picker-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+        <div class="picker-menu source-menu" id="sourceMenu" role="group" aria-label="订阅" hidden>
+          <div class="picker-options" id="sourceOptions" role="group" aria-label="切换订阅"></div>
+          <div class="picker-actions">
+            <button class="quiet" id="refresh" type="button"><svg class="glyph" aria-hidden="true"><use href="#i-refresh"/></svg>刷新订阅</button>
+            <button class="quiet" id="manage" type="button"><svg class="glyph" aria-hidden="true"><use href="#i-settings"/></svg><span id="manageLabel">管理来源</span></button>
+          </div>
+        </div>
+      </div>
+      <p class="hint source-status" id="sourceStatus" role="status"></p>
+    </div>
+  </aside>
+  <main class="home" id="home" data-section="home">
+    <section aria-labelledby="recentTitle" data-home-section="home">
+      <div class="section-head"><h1 id="recentTitle">最近播放</h1></div>
+      <div class="shelf recent-shelf" id="recent"></div>
+      <div class="recent-empty" id="recentEmpty">
+        <span>看过的影片和频道会出现在这里。</span>
+      </div>
+    </section>
+    <section class="collection" aria-labelledby="liveTitle" data-home-section="live">
+      <div class="section-head"><h2 id="liveTitle">直播</h2></div>
+      <div class="shelf live-shelf" id="livePrograms"></div>
+      <p class="hint shelf-empty" id="liveEmpty">添加直播订阅后可选台观看。</p>
+    </section>
+    <section class="collection" aria-labelledby="videoTitle" data-home-section="video">
+      <div class="section-head"><h2 id="videoTitle">影视</h2></div>
+      <div class="shelf category-strip" id="categories" role="group" aria-label="影视分类" hidden></div>
+      <p class="hint category-status" id="categoryStatus" role="status"></p>
+      <div class="shelf video-shelf" id="videoPrograms"></div>
+      <p class="hint shelf-empty" id="videoEmpty">添加影视订阅后可在这里选片。</p>
+    </section>
+  </main>
+  <main class="player" id="player" aria-labelledby="title" hidden>
+    <section class="stage" id="stage" aria-label="播放器">
+      <div class="screen" id="screen">
+        <video id="video" playsinline aria-label="视频画面"></video>
+        <div class="playback-error" id="playbackError" hidden>
+          <p id="playbackErrorText"></p>
+          <button class="transport-button" id="switchLine" type="button" hidden>切换线路</button>
+        </div>
+      </div>
+      <div class="transport">
+        <div class="timeline" id="timeline">
+          <time id="elapsed">0:00</time>
+          <input type="range" id="seek" aria-label="播放进度" min="0" max="1" step="0.1" value="0" disabled>
+          <time id="duration">0:00</time>
+        </div>
+        <div class="transport-row">
+          <div class="actions">
+            <button class="transport-button play-button" id="playToggle" type="button" aria-label="播放" title="播放"><svg class="glyph" aria-hidden="true"><use id="playIcon" href="#i-play"/></svg></button>
+            <div class="actions" id="skipControls">
+              <button class="transport-button skip" id="rewind" type="button" aria-label="后退 10 秒" title="后退 10 秒">−10<span>s</span></button>
+              <button class="transport-button skip" id="forward" type="button" aria-label="前进 10 秒" title="前进 10 秒">+10<span>s</span></button>
+            </div>
+            <div class="actions" id="stepControls" hidden>
+              <button class="transport-button" id="previous" type="button" title="上一台  [" aria-label="上一台"><svg class="glyph" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="transport-button" id="next" type="button" title="下一台  ]" aria-label="下一台"><svg class="glyph" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <span class="live-label" id="liveBadge" hidden>直播</span>
+          </div>
+          <div class="actions">
+            <button class="transport-button" id="episodes" type="button" hidden>选集</button>
+            <button class="transport-button" id="mute" type="button" aria-label="静音" title="静音"><svg class="glyph" aria-hidden="true"><use id="volumeIcon" href="#i-volume"/></svg></button>
+            <input id="volume" type="range" aria-label="音量" min="0" max="1" step="0.05" value="1">
+            <button class="transport-button" id="fullscreen" type="button" aria-label="全屏" title="全屏"><svg class="glyph" aria-hidden="true"><use id="fullIcon" href="#i-full"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <dialog id="episodePicker" aria-labelledby="episodeTitle">
+    <header class="dialog-head"><h2 id="episodeTitle">选集</h2><button class="quiet icon" type="button" aria-label="关闭" data-close>×</button></header>
+    <div class="episode-list" id="episodeOptions"></div>
+  </dialog>
+  <dialog id="sourceManager" class="source-manager" aria-labelledby="managerTitle">
+    <header class="dialog-head">
+      <h2 id="managerTitle">来源管理</h2>
+      <div class="actions">
+        <div class="tabs" aria-label="来源管理">
+          <button class="quiet" id="subscriptionsTab" type="button" aria-pressed="true">订阅</button>
+          <button class="quiet" id="pluginsTab" type="button" aria-pressed="false">插件</button>
+        </div>
+        <button class="quiet icon" type="button" aria-label="关闭" data-close>×</button>
+      </div>
+    </header>
+    <section id="subscriptionsPanel" class="subscriptions">
+      <div class="saved">
+        <div class="saved-heading"><span class="hint">订阅列表</span><button class="quiet icon" id="newSource" type="button" aria-label="新订阅" title="新订阅">+</button></div>
+        <div id="savedSources" class="saved-list"></div>
+      </div>
+      <form id="sourceForm" class="form">
+        <h3 id="sourceTitle">添加订阅</h3>
+        <div class="plugin-picker">
+          <span id="pluginLabel">使用插件</span>
+          <button class="button picker-trigger" id="sourcePlugin" type="button" aria-labelledby="pluginLabel pluginValue" aria-expanded="false" aria-controls="pluginMenu">
+            <span id="pluginValue"></span><svg class="glyph picker-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <div class="picker-menu" id="pluginMenu" role="group" aria-labelledby="pluginLabel" hidden>
+            <div class="picker-options" id="pluginOptions"></div>
+          </div>
+        </div>
+        <label>订阅地址<input id="sourceURL" type="url" placeholder="https://…" required autocomplete="off" spellcheck="false"></label>
+        <label><span>名称 <span class="hint">可选</span></span><input id="sourceName" maxlength="80" placeholder="如：家庭直播"></label>
+        <p class="hint form-status" id="sourceMessage" role="status"></p>
+        <div class="actions form-actions">
+          <button class="quiet danger" id="removeSource" type="button" hidden>移除订阅</button>
+          <button class="button primary" id="saveSource">保存订阅</button>
+        </div>
+      </form>
+    </section>
+    <section id="pluginsPanel" class="plugins" hidden>
+      <p class="hint">插件把订阅转换成可播放的节目列表。</p>
+      <div id="installedPlugins" class="plugin-list"></div>
+      <p class="hint form-status" id="pluginMessage" role="status"></p>
+      <button class="button" id="installPlugin" type="button">安装 .js 插件</button>
+    </section>
+  </dialog>
+  <dialog id="openVideo" aria-labelledby="openVideoTitle">
+    <form class="form" id="videoForm">
+      <h2 id="openVideoTitle">打开视频</h2>
+      <label>HLS／MP4 视频地址<input id="address" type="url" placeholder="https://…" required autocomplete="off" spellcheck="false"></label>
+      <p class="hint form-status" id="videoMessage" role="status"></p>
+      <div class="actions form-actions"><button class="quiet" type="button" data-close>取消</button><button class="button primary" id="openButton">播放</button></div>
+    </form>
+  </dialog>
+  <dialog id="appearance" aria-labelledby="appearanceTitle">
+    <form class="form" id="appearanceForm">
+      <h2 id="appearanceTitle">外观</h2>
+      <fieldset class="appearance-field">
+        <legend>主题</legend>
+        <div class="theme-options">
+          <label class="choice"><input type="radio" name="theme" value="system" checked><span>跟随系统</span></label>
+          <label class="choice"><input type="radio" name="theme" value="light"><span>浅色</span></label>
+          <label class="choice"><input type="radio" name="theme" value="dark"><span>深色</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="appearance-field">
+        <legend>强调色</legend>
+        <div class="accent-options">
+          <label class="choice"><input type="radio" name="accent" value="gold" checked><span class="swatch-choice"><span class="swatch gold" aria-hidden="true"><svg class="glyph"><use href="#i-check"/></svg></span>金色</span></label>
+          <label class="choice"><input type="radio" name="accent" value="blue"><span class="swatch-choice"><span class="swatch blue" aria-hidden="true"><svg class="glyph"><use href="#i-check"/></svg></span>蓝色</span></label>
+          <label class="choice"><input type="radio" name="accent" value="green"><span class="swatch-choice"><span class="swatch green" aria-hidden="true"><svg class="glyph"><use href="#i-check"/></svg></span>绿色</span></label>
+        </div>
+      </fieldset>
+      <p class="hint form-status" id="appearanceMessage" role="status"></p>
+      <div class="actions form-actions"><button class="quiet" type="button" data-close>取消</button><button class="button primary" id="saveAppearance">保存</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

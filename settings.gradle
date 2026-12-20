@@ -13,7 +13,8 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "banana-tv"
-include ':app'
+include ':tv'
+project(':tv').projectDir = file('apps/tv')
 
 include ':media-core'
 include ':source-runtime'

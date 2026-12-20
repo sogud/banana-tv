@@ -1,0 +1,8 @@
+{
+  "name": "Banana TV Desktop",
+  "identifier": "me.sogud.bananatv.desktop",
+  "version": "0.1.0",
+  "out": "build",
+  "icon": "icon.png",
+  "macos": { "minimumSystemVersion": "12.0" }
+}
