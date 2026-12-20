@@ -26,7 +26,7 @@ The public package excludes the earlier private illustration collection and any 
 
 ## FongMi media core
 
-[FongMi/TV](https://github.com/FongMi/TV), commit `7efe49031334048b043e698b4d9e195764fb1f20`, GPL-3.0. The unreleased native media center vendors its CatVod core in `media-core/`; original hashes, exclusions and modifications are documented there. The original launcher MIT notices remain in `LICENSE-MIT`. The combined source uses GPL-3.0; the published v0.1.11 launcher retains its original license. Optional upstream runtime APKs are not bundled.
+[FongMi/TV](https://github.com/FongMi/TV), commit `7efe49031334048b043e698b4d9e195764fb1f20`, GPL-3.0. The native media center vendors its CatVod core in `media-core/`; original hashes, exclusions and modifications are documented there. The original launcher MIT notices remain in `LICENSE-MIT`. The combined source uses GPL-3.0; the published v0.1.11 launcher retains its original license. Optional upstream runtime APKs are not bundled.
 
 ## Navigation sound
 

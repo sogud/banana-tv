@@ -2,7 +2,7 @@
 
 给安卓电视一个更安静的首页：中文设置、可调 Dock、动态壁纸、天气和配套屏保。
 
-[构建当前源码](#构建与来源) · [历史版 0.1.11](https://github.com/sogud/banana-tv/releases/tag/v0.1.11) · [Agent 安装指南](README.agents.md) · [English](README.md) · [安装与恢复](docs/install.md)
+[构建当前源码](#构建与来源) · [下载正式版 0.1.13](https://github.com/sogud/banana-tv/releases/tag/v0.1.13) · [Agent 安装指南](README.agents.md) · [English](README.md) · [安装与恢复](docs/install.md)
 
 ![首页布局示意，使用演示应用](docs/images/home-preview.svg)
 
@@ -14,7 +14,7 @@
 
 使用 Node 24 与 pnpm 11，在根目录执行 `pnpm install --frozen-lockfile --ignore-scripts` 和 `pnpm start`。执行 `pnpm build:tv` 构建不含私人订阅的调试包。配对后可在「影视」中输入 PIN 进入「Banana 模式」，选择「退出模式」重新锁定。
 
-## 源码预览：0.1.12-dev
+## 正式版 0.1.13
 
 当前源码已补充应用排序、五列布局、图标与名称设置、输入源、访问密码和二维码手机配置。壁纸包括十八个保留原索引的选项、新增渐变、每日图片和个人照片；屏保支持在线航拍、照片轮播和时钟。继续使用 Java + Android Views。
 
@@ -64,11 +64,11 @@ adb -s TV_IP:5555 shell am start -n com.sogud.bananatv/.MainActivity
 
 ## 当前边界
 
-v0.1.11 是首个公开预览版；当前源码为 0.1.12-dev。软件要求为 Android 9 / API 28 及以上。小米专用系统功能按固件版本适配；同一品牌或 Android 版本不代表系统权限与接口完全相同。
+v0.1.11 是首个公开预览版；当前正式版为 0.1.13。软件要求为 Android 9 / API 28 及以上。小米专用系统功能按固件版本适配；同一品牌或 Android 版本不代表系统权限与接口完全相同。
 
 更换包名前，0.1.10 已验证原生 Home、壁纸播放器连续性、部分输入源/设置入口及系统屏保。0.1.11 新增上述外观、天气与按键设置，已完成构建检查。新包名下的实体电视功能需要重新验收，包括 Home、开机、唤醒、开机广告、投屏、米家遥控及 HDMI 实际音画。
 
-已发布的 v0.1.11 运行在电视现有的安卓系统上，不包含影视来源或播放器。当前未发布源码已加入原生影视中心，功能与验证范围见下文。窗口请求 60 Hz，内置视频 30 fps，不承诺全场景稳定 60 fps。
+已发布的 v0.1.11 运行在电视现有的安卓系统上，不包含影视来源或播放器。v0.1.13 已加入原生影视中心，功能与验证范围见下文。窗口请求 60 Hz，内置视频 30 fps，不承诺全场景稳定 60 fps。
 
 新包名下的后续更新需使用相同签名。遇到签名冲突先找匹配的密钥，不要直接卸载清数据。
 
@@ -84,7 +84,7 @@ v0.1.11 是首个公开预览版；当前源码为 0.1.12-dev。软件要求为 
 
 整合后的源码采用 [GPL-3.0](LICENSE)，原桌面的 MIT 声明保留在 [LICENSE-MIT](LICENSE-MIT)，已发布 v0.1.11 仍为 MIT；Outfit 字体 SIL OFL 1.1；内置 *Spring* 视频与静态帧 CC BY 4.0，© Blender Foundation。原私人插画包不随公开源码或 APK 分发。素材修改与哈希见 [WALLPAPERS.md](WALLPAPERS.md)。
 
-## 未发布：原生影视中心
+## 原生影视中心
 
 源码提供统一片库、跨源搜索、同片来源聚合、常驻分类栏、详情、线路与选集、原生播放及继续观看。**未提供本地构建配置时，APK 不内置订阅。** 请在「影视 → 设置 → 来源配置」自行添加可信配置，也支持扫码后用手机填写。私用构建会自动读取根目录 `banana-tv.config.json`，见[订阅配置](docs/subscriptions.md)；公开构建应显式选择空白示例。配置默认每天检查更新，失败时保留缓存。完整离线目录仍可通过参数指定，见[来源配置维护](docs/source-catalog.md)。[qist/tvbox](https://github.com/qist/tvbox) 等上游由用户自行选择；我们维护聚合配置与兼容层，不维护上游接口，也不保证每个条目可播放。私用开发版直接复用现有 JAR、JavaScript 和 Python 运行时，保留已完成的自研 HTTP 层；实验替代实现不进入默认构建。当前版本仍包含 GPL 代码。
 

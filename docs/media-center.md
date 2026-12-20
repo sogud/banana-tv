@@ -1,6 +1,6 @@
 # Native media center
 
-The unreleased source integrates FongMi's CatVod core into Banana TV. Home → **影视** opens a native browser and Media3 player in the same application. The separate FongMi app is not launched or required.
+Banana TV 0.1.13 integrates FongMi's CatVod core into Banana TV. Home → **影视** opens a native browser and Media3 player in the same application. The separate FongMi app is not launched or required.
 
 Open **影视** to browse the catalog and resume playback. The current launcher has no separate live tile.
 
