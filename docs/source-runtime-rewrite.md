@@ -2,7 +2,7 @@
 
 Banana TV contains standalone source libraries for Java/DEX, JavaScript and Python. They are developer-facing components, not a switch to a different backend in the launcher.
 
-The default `:app` still depends on `:media-core` and `:source-runtime`. It does not depend on `:source-jar`, `:source-script` or `:source-python`. Passing `-PindependentSources` does not select these libraries in the published app. The GPL-3.0 media core and its notices remain required for that app.
+The default `:tv` still depends on `:media-core` and `:source-runtime`. It does not depend on `:source-jar`, `:source-script` or `:source-python`. The independent runtime is available only to disposable media fixture builds. The GPL-3.0 media core and its notices remain required for that app.
 
 ## Modules and dependencies
 

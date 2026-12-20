@@ -37,7 +37,7 @@ def main():
     if identity != "1":
         raise SystemExit("The selected device is not an emulator")
     command("shell", "pm", "path", "com.sogud.bananatv.mediatest")
-    clip = Path(__file__).resolve().parents[1] / "app/src/main/res/raw/mountain_loop.mp4"
+    clip = Path(__file__).resolve().parents[1] / "apps/tv/src/main/res/raw/mountain_loop.mp4"
     media = clip.read_bytes()
     failed_requests = {"/unavailable": 0, "/malformed": 0, "/slow": 0}
     cache_state = {"mode": "old", "revision": "1"}

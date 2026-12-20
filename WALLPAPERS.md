@@ -39,9 +39,9 @@ The video is an excerpt at 00:24.2–00:29.0, without audio, scaled to 1280 × 5
 
 Exact provenance, modifications and hashes:
 
-- [Video and poster](app/src/main/assets/video-wallpaper-source.json)
+- [Video and poster](apps/tv/src/main/assets/video-wallpaper-source.json)
 - [Four stills](wallpaper-sources.json), also included in the APK
-- [Bundled attribution and licenses](app/src/main/assets/OPEN_SOURCE_LICENSES.txt)
+- [Bundled attribution and licenses](apps/tv/src/main/assets/OPEN_SOURCE_LICENSES.txt)
 
 The previous privately used illustration pack had no verified redistribution permission. Those images are excluded from the public source snapshot and its main-branch history. Do not include them in release APKs. The application's GPL-3.0 code license does not grant rights to third-party media.
 

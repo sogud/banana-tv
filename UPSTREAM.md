@@ -2,7 +2,7 @@
 
 ## Code origin
 
-Banana TV is derived from [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv), previously named `tv-vibehack`, at commit [`19f3c224fe68843cb2ff0df3157b81622bbe1266`](https://github.com/Gathin23/cleanyourtv/tree/19f3c224fe68843cb2ff0df3157b81622bbe1266). Its MIT terms and Gathin copyright are retained in [LICENSE-MIT](LICENSE-MIT) and the APK's [notices](app/src/main/assets/OPEN_SOURCE_LICENSES.txt).
+Banana TV is derived from [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv), previously named `tv-vibehack`, at commit [`19f3c224fe68843cb2ff0df3157b81622bbe1266`](https://github.com/Gathin23/cleanyourtv/tree/19f3c224fe68843cb2ff0df3157b81622bbe1266). Its MIT terms and Gathin copyright are retained in [LICENSE-MIT](LICENSE-MIT) and the APK's [notices](apps/tv/src/main/assets/OPEN_SOURCE_LICENSES.txt).
 
 Banana TV adds Chinese settings, an editable persistent dock, static/video wallpaper handling, wallpaper color extraction, Home continuity/recovery, an Android DreamService and adapters for a verified Xiaomi firmware. It does not incorporate every feature or device list now present upstream.
 
@@ -27,3 +27,7 @@ The public package excludes the earlier private illustration collection and any 
 ## FongMi media core
 
 [FongMi/TV](https://github.com/FongMi/TV), commit `7efe49031334048b043e698b4d9e195764fb1f20`, GPL-3.0. The unreleased native media center vendors its CatVod core in `media-core/`; original hashes, exclusions and modifications are documented there. The original launcher MIT notices remain in `LICENSE-MIT`. The combined source uses GPL-3.0; the published v0.1.11 launcher retains its original license. Optional upstream runtime APKs are not bundled.
+
+## Navigation sound
+
+The optional `ui_focus.wav` is an original synthesized 45 ms tone (760 Hz and 1140 Hz, mono PCM at 24 kHz). It uses no external samples and is distributed under the project’s [GPL-3.0 license](LICENSE).

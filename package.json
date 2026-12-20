@@ -1,0 +1,20 @@
+{
+  "name": "banana",
+  "type": "module",
+  "private": true,
+  "packageManager": "pnpm@11.3.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node apps/server/main.mjs",
+    "build:tv": "pnpm --filter @banana/tv build",
+    "sources:release": "node packages/sources/release.mjs",
+    "sources:check": "node tools/source-check/provider-check.mjs",
+    "sources:sync": "node tools/source-sync/film-sync.mjs"
+  },
+  "dependencies": {
+    "hls.js": "1.7.5",
+    "saxes": "6.0.0"
+  }
+}

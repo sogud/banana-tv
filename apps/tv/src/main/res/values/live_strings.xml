@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_disable_line">停用当前线路</string>
+    <string name="live_enable_line">恢复当前线路</string>
+    <string name="live_line_disabled">已停用 · 选择可恢复</string>
+    <string name="live_title">直播</string>
+    <string name="live_subscription">直播订阅</string>
+    <string name="live_refresh">更新订阅</string>
+    <string name="live_back_media">返回影视</string>
+    <string name="live_all">全部频道</string>
+    <string name="live_favorites">收藏</string>
+    <string name="live_channels">频道列表</string>
+    <string name="live_previous">上一台</string>
+    <string name="live_next">下一台</string>
+    <string name="live_empty">添加直播订阅</string>
+    <string name="live_empty_description">支持 M3U／TVBox TXT 频道列表和 XMLTV 节目单。订阅地址只保存在本机，公开版不提供内置频道。</string>
+    <string name="live_scan">扫码添加订阅</string>
+    <string name="live_enter">填写订阅地址</string>
+    <string name="live_scan_description">手机和电视连接同一个网络，扫码填写频道列表和可选的节目单地址。关闭此窗口后配对失效。</string>
+    <string name="live_import_description">输入 HTTP(S) 订阅地址。节目单留空时，使用频道列表中声明的地址。无效更新会保留已有频道。</string>
+    <string name="live_playlist_address">M3U 频道列表地址（每行一个，最多 6 个）</string>
+    <string name="live_guide_address">XMLTV 节目单地址（可选）</string>
+    <string name="live_invalid_address">请输入有效的 HTTP 或 HTTPS 地址。</string>
+    <string name="live_invalid_playlist">订阅中没有可用的 HTTP(S) 频道。请使用 M3U 频道列表，而非单个视频的播放地址。</string>
+    <string name="live_no_subscription">尚未添加订阅</string>
+    <string name="live_count">%1$d 个频道 · 长按或按菜单键收藏</string>
+    <string name="live_cached">已载入本机频道</string>
+    <string name="live_group_empty">这里还没有频道</string>
+    <string name="live_updating">正在更新频道列表…</string>
+    <string name="live_update_failed">订阅更新失败，已有频道已保留。请检查地址或网络后重试。</string>
+    <string name="live_load_failed">无法载入频道，请返回直播页面更新订阅。</string>
+    <string name="live_guide_failed">节目单更新失败，可继续观看频道或使用已有节目单。</string>
+    <string name="live_no_programme">暂无节目信息</string>
+    <string name="live_next_programme">%1$s  %2$s</string>
+    <string name="live_line_label">线路 %1$d</string>
+    <string name="live_line_failed">当前线路播放失败。请选择其他线路或重试，切换后播放当前直播。</string>
+    <string name="live_favorite">收藏频道</string>
+    <string name="live_unfavorite">取消收藏</string>
+    <string name="live_check_group">检测分组</string>
+    <string name="live_cancel_check">取消检测</string>
+    <string name="live_check_cancelled">检测已停止，已有结果已保留。</string>
+    <string name="live_check_smaller_group">请先选择一个不超过 200 个频道的分组，再检测线路。</string>
+    <string name="live_check_progress">正在检测 %1$d / %2$d · 可随时取消</string>
+    <string name="live_check_finished">%1$d / %2$d 个频道的链路可达。结果保留 15 分钟，实际播放仍取决于源和网络。</string>
+    <string name="live_hide_failed_on">隐藏异常频道：开</string>
+    <string name="live_hide_failed_off">隐藏异常频道：关</string>
+    <string name="live_unchecked">未检测</string>
+    <string name="live_audio_only">当前线路只提供音频，请选择有电视画面的线路。</string>
+    <string name="live_connection_refused">直播服务器未接受连接，请尝试其他线路。</string>
+    <string name="live_check_backups">检测备用线路</string>
+    <string name="live_backup_check_description">当前播放保持不变。逐条检查备用地址，完成后显示结果；也可随时取消。</string>
+    <string name="live_played">已播放</string>
+    <string name="live_reachable">链路可达 · %1$.1f 秒</string>
+    <string name="live_certificate_error">直播地址的安全证书无效，请联系订阅提供者更新地址。</string>
+    <string name="live_http_error">直播服务器返回 HTTP %1$d，请更新订阅或尝试其他线路。</string>
+    <string name="live_dns_error">无法找到直播服务器，请检查网络或更新订阅。</string>
+    <string name="live_timeout">直播连接超时，请尝试其他线路。</string>
+    <string name="live_web_page">此地址返回网页，无法作为直播流播放。</string>
+    <string name="live_unplayable">此线路暂时无法播放，请尝试其他线路或更新订阅。</string>
+    <string name="live_window_expired">直播进度已过期，请重新连接到当前直播。</string>
+    <string name="live_cctv">央视</string>
+    <string name="live_satellite">卫视</string>
+    <string name="live_local">地方台</string>
+    <string name="live_cctv4_asia">CCTV-4 中文国际</string>
+    <string name="live_cctv4_europe">CCTV-4 欧洲</string>
+    <string name="live_cctv4_america">CCTV-4 美洲</string>
+    <string name="live_line_count">%1$d 条线路</string>
+    <string name="live_line_summary">%1$d/%2$d 条线路可连接</string>
+    <string name="live_domestic_on">仅显示央视、卫视和地方台：开</string>
+    <string name="live_domestic_off">仅显示央视、卫视和地方台：关</string>
+    <string-array name="live_channel_aliases">
+        <item>BeijingSatelliteTV.cn|北京卫视|北京衛視|BRTV 北京卫视</item>
+        <item>TianjinTV.cn|天津卫视</item>
+        <item>HebeiTV.cn|河北卫视</item>
+        <item>ShanxiTV.cn|山西卫视</item>
+        <item>InnerMongoliaTV.cn|内蒙古卫视</item>
+        <item>LiaoningTV.cn|辽宁卫视</item>
+        <item>JilinTV.cn|吉林卫视</item>
+        <item>HeilongjiangTV.cn|黑龙江卫视</item>
+        <item>DragonTV.cn|东方卫视|上海东方卫视|上海卫视</item>
+        <item>JiangsuSatelliteTV.cn|江苏卫视</item>
+        <item>ZhejiangSatelliteTV.cn|浙江卫视</item>
+        <item>AnhuiTV.cn|安徽卫视|Anhui TV</item>
+        <item>SoutheastTV.cn|东南卫视|福建东南卫视</item>
+        <item>JiangxiTV.cn|江西卫视</item>
+        <item>ShandongTV.cn|山东卫视</item>
+        <item>HenanTV.cn|河南卫视</item>
+        <item>HubeiTV.cn|湖北卫视</item>
+        <item>HunanTV.cn|湖南卫视|Hunan TV</item>
+        <item>GuangdongTV.cn|广东卫视</item>
+        <item>ShenzhenSatelliteTV.cn|深圳卫视|Shenzhen Satellite TV</item>
+        <item>GuangxiTV.cn|广西卫视</item>
+        <item>HainanTV.cn|海南卫视|旅游卫视</item>
+        <item>ChongqingTV.cn|重庆卫视</item>
+        <item>SichuanTV.cn|四川卫视</item>
+        <item>GuizhouTV.cn|贵州卫视</item>
+        <item>YunnanTV.cn|云南卫视</item>
+        <item>TibetTV.cn|西藏卫视</item>
+        <item>ShaanxiTV.cn|陕西卫视</item>
+        <item>GansuTV.cn|甘肃卫视</item>
+        <item>QinghaiTV.cn|青海卫视</item>
+        <item>NingxiaTV.cn|宁夏卫视</item>
+        <item>XinjiangTV.cn|新疆卫视</item>
+        <item>BingtuanTV.cn|兵团卫视</item>
+        <item>JilinYanbianTV.cn|延边卫视</item>
+        <item>GuangdongZhujiangChannel.cn|广东珠江|珠江频道</item>
+        <item>GuangdongSportsChannel.cn|广东体育</item>
+        <item>GuangdongNewsChannel.cn|广东新闻</item>
+        <item>GuangzhouTV.cn|广州综合|Guangzhou TV</item>
+        <item>BeijingNewsChannel.cn|北京新闻|BRTV 新闻</item>
+        <item>BRTVKakuChildrensChannel.cn|北京卡酷少儿|卡酷少儿|卡酷卡通|BRTV Kaku Childrens Channel</item>
+        <item>ShanghaiFirstFinanceChannel.cn|上海第一财经|第一财经</item>
+        <item>ShanghaiDocumentaryChannel.cn|上海纪实|纪实人文</item>
+        <item>ShanghaiCityChannel.cn|上海都市|都市频道</item>
+        <item>JiangsuSportsLeisureChannel.cn|江苏体育</item>
+        <item>JiangsuPublicNewsChannel.cn|江苏公共|Jiangsu Public &amp; News Channel</item>
+        <item>JiangsuCityChannel.cn|江苏城市</item>
+        <item>JiangsuMovieChannel.cn|江苏影视</item>
+        <item>JiangsuEducationalChannel.cn|江苏教育</item>
+        <item>JiangsuVarietyChannel.cn|江苏综艺</item>
+        <item>ZhejiangQianjiangChannel.cn|浙江钱江|浙江钱江都市|浙江钱江台|浙江钱江频道</item>
+        <item>ZhejiangEconomyChannel.cn|浙江经视|浙江经济</item>
+        <item>ZhejiangNewsChannel.cn|浙江新闻</item>
+        <item>ZhejiangEducationChannel.cn|浙江教育</item>
+        <item>NanjingNewsChannel.cn|南京新闻综合|南京新闻</item>
+        <item>NanjingEducationChannel.cn|南京教科|南京科教</item>
+    </string-array>
+    <string-array name="live_local_regions">
+        <item>北京</item><item>上海</item><item>广东|广州|深圳|佛山|东莞|惠州|珠海</item>
+        <item>江苏|南京|苏州|无锡|常州|南通|扬州</item><item>浙江|杭州|宁波|温州|绍兴|金华|嘉兴</item>
+        <item>天津</item><item>河北|石家庄|唐山</item><item>山西|太原</item><item>内蒙古|呼和浩特</item>
+        <item>辽宁|沈阳|大连</item><item>吉林|长春</item><item>黑龙江|哈尔滨</item>
+        <item>安徽|合肥</item><item>福建|福州|厦门|泉州</item><item>江西|南昌</item>
+        <item>山东|济南|青岛</item><item>河南|郑州</item><item>湖北|武汉</item><item>湖南|长沙</item>
+        <item>广西|南宁</item><item>海南|海口|三亚</item><item>重庆</item><item>四川|成都</item>
+        <item>贵州|贵阳</item><item>云南|昆明</item><item>西藏|拉萨</item><item>陕西|西安</item>
+        <item>甘肃|兰州</item><item>青海|西宁</item><item>宁夏|银川</item><item>新疆|乌鲁木齐</item>
+    </string-array>
+    <string name="live_channel_unavailable">当前频道暂不可用</string>
+    <string name="live_discovering">正在查找可用频道…</string>
+    <string name="live_available_count">%1$d 个可用频道</string>
+    <string name="live_switching">正在切换到 %1$s…</string>
+    <string name="live_using_backup">当前线路不通，正在切换备用线路</string>
+    <string name="live_browse_settings">直播设置</string>
+    <string name="live_no_available">暂时没有可播放的频道，请更新订阅或稍后重试。</string>
+    <string name="live_empty_favorites">还没有收藏频道。可在播放设置中收藏当前频道。</string>
+    <string name="live_return_to_playback">返回播放</string>
+    <string name="live_controls_hint">↑↓ 换台 · 确认 频道</string>
+</resources>

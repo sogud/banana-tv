@@ -1,6 +1,6 @@
 # Banana TV agent guide
 
-Read [README.md](README.md) for current features and limits. Before installing, handling Home permissions or diagnosing a device, read [docs/install.md](docs/install.md).
+Read [README.md](README.md) for current features and limits. For build setup, installation, emulator operation or setup troubleshooting, follow [README.agents.md](README.agents.md). Before handling Home permissions or firmware-specific settings, read [docs/install.md](docs/install.md).
 
 ## Source and changes
 

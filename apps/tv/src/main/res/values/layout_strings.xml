@@ -1,0 +1,40 @@
+<resources>
+    <string name="peek_next_row_title">预览下一排应用</string>
+    <string name="small_clock_title">小号时钟位置</string>
+    <string-array name="small_clock_names"><item>左上角</item><item>右上角</item></string-array>
+    <string name="folder_move_earlier">向前移动</string>
+    <string name="folder_move_later">向后移动</string>
+    <string name="ui_sounds_title">主屏幕按键声音</string>
+    <string-array name="ui_sounds_names"><item>电视系统声音</item><item>Banana TV 轻提示音</item><item>关闭</item></string-array>
+    <string name="lunar_title">大时钟显示农历</string>
+    <string name="lunar_leap">闰</string><string name="lunar_month">月</string>
+    <string-array name="lunar_months"><item>正</item><item>二</item><item>三</item><item>四</item><item>五</item><item>六</item><item>七</item><item>八</item><item>九</item><item>十</item><item>冬</item><item>腊</item></string-array>
+    <string-array name="lunar_days"><item>初一</item><item>初二</item><item>初三</item><item>初四</item><item>初五</item><item>初六</item><item>初七</item><item>初八</item><item>初九</item><item>初十</item><item>十一</item><item>十二</item><item>十三</item><item>十四</item><item>十五</item><item>十六</item><item>十七</item><item>十八</item><item>十九</item><item>二十</item><item>廿一</item><item>廿二</item><item>廿三</item><item>廿四</item><item>廿五</item><item>廿六</item><item>廿七</item><item>廿八</item><item>廿九</item><item>三十</item></string-array>
+    <string name="boot_application_label">应用：%1$s</string>
+    <string name="pin_digits">数字 PIN</string>
+    <string name="pin_arrows">方向键 PIN</string>
+    <string name="pin_arrow_create">设置方向键 PIN</string>
+    <string name="pin_arrow_hint">连续按四次方向键。输入不会显示具体方向，按返回取消。</string>
+    <string name="effects_title">界面效果</string>
+    <string-array name="effects_names"><item>自动 · 根据设备内存选择</item><item>完整 · 材质与高光</item><item>流畅 · 简化材质与阴影</item></string-array>
+    <string name="home_plate_title">Dock 底板</string>
+    <string-array name="home_plate_names"><item>显示底板</item><item>隐藏底板</item></string-array>
+    <string name="aerial_quality_title">航拍画质</string>
+    <string name="aerial_quality_description">根据电视报告的解码和显示能力选择。无法播放时回退到 1080p；4K 和 Dolby Vision 仍需在设备上验证。</string>
+    <string-array name="aerial_quality_names"><item>自动</item><item>1080p</item><item>4K</item><item>4K Dolby Vision</item></string-array>
+    <string name="screensaver_clock_title">屏保显示时钟</string>
+    <string name="folder_title">文件夹</string>
+    <string name="folder_open">打开文件夹</string>
+    <string name="folder_create">新建文件夹</string>
+    <string name="folder_manage">整理文件夹</string>
+    <string name="folder_delete">解散文件夹</string>
+    <string name="folder_move">移到文件夹</string>
+    <string name="folder_remove_app">移回主屏幕</string>
+    <string name="folder_empty">还没有应用。选择“整理文件夹”添加。</string>
+    <string name="tile_rename">重命名</string>
+    <string name="input_device">连接的设备</string>
+    <string-array name="input_device_names">
+        <item>默认信号源</item><item>Apple TV</item><item>PlayStation</item><item>Nintendo Switch</item>
+        <item>Xbox</item><item>电脑</item><item>机顶盒</item><item>音响</item>
+    </string-array>
+</resources>

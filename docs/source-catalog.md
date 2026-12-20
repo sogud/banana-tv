@@ -2,7 +2,7 @@
 
 Banana TV can use a source configuration that you maintain on a CDN. The configuration lists provider APIs and optional category mappings. Film metadata and video still come from those providers; hosting this JSON does not accelerate their video streams.
 
-Public builds must use the empty [subscription example](../banana-tv.config.example.json); the catalog input, [public.json](../app/catalog/public.json), also stays empty. Keep source configurations, credentials and subscriptions outside Git. The app maintains the configuration and client compatibility; upstream providers still maintain their own catalogues and video endpoints.
+Public builds must use the empty [subscription example](../banana-tv.config.example.json); the catalog input, [public.json](../apps/tv/catalog/public.json), also stays empty. Keep source configurations, credentials and subscriptions outside Git. The app maintains the configuration and client compatibility; upstream providers still maintain their own catalogues and video endpoints.
 
 ## Public and private builds
 

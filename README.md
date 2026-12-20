@@ -1,5 +1,5 @@
 <div align="center">
-<img src="app/src/main/res/drawable-nodpi/banana_logo.png" width="80" alt="Banana TV icon">
+<img src="apps/tv/src/main/res/drawable-nodpi/banana_logo.png" width="80" alt="Banana TV icon">
 
 # Banana TV
 
@@ -8,12 +8,20 @@
 Chinese menus, an adjustable dock, adaptive wallpapers and a matching screen saver.<br>
 Native Android. Open source. Built for the remote.
 
-[Build current source](#build) · [Legacy v0.1.11](https://github.com/sogud/banana-tv/releases/tag/v0.1.11) · [Install](#install) · [中文](README.zh-CN.md)
+[Build current source](#build) · [Legacy v0.1.11](https://github.com/sogud/banana-tv/releases/tag/v0.1.11) · [Install](#install) · [Agent guide](README.agents.md) · [中文](README.zh-CN.md)
 
 <img src="docs/images/home-preview.svg" width="880" alt="Layout illustration with a clock, settings controls and four demo app tiles">
 
 <sub>Layout illustration with demo apps, not a TV screenshot. The current interface is Chinese.</sub>
+[Documentation](docs/quick-start.md) · [Subscriptions](docs/subscriptions.md) · [Features](docs/features.md)
+
 </div>
+
+## Workspace
+
+The pnpm workspace contains the Web/PWA client in `apps/web`, Android TV in `apps/tv` and Banana Server in `apps/server`. Shared code lives under `packages`. See the [signed source bundle](packages/sources/README.md) for distribution and update behavior.
+
+Use Node 24 and pnpm 11. Run `pnpm install --frozen-lockfile --ignore-scripts`, then `pnpm start` or `pnpm build:tv`. The TV debug build uses the example subscription configuration.
 
 ## What you get in v0.1.11
 
@@ -39,16 +47,21 @@ Long-press Back on Home for [full-screen wallpaper viewing](docs/wallpaper-peek.
 
 The source supports [in-app updates](docs/updates.md) with configurable HTTPS feeds, APK mirror fallback, hash/signature checks and system-confirmed installation. Automatic checks run at most daily. Domestic hosting is not deployed yet; the default falls back to GitHub. Bing downloads are opt-in and aerial streams run only when selected. Phone setup stays on the LAN.
 
-The unreleased source adds a native [media center](docs/media-center.md): a unified library, cross-source search, configurable API mirrors, QR phone setup, daily configuration refresh, Media3 playback and resume. **Public builds contain no media sources or subscriptions.** Add a configuration you control in **影视 → 设置 → 来源配置**, using TV entry or a phone QR code. Private builds may opt into a local catalog; see [catalog setup](docs/source-catalog.md). Upstream configurations such as [qist/tvbox](https://github.com/qist/tvbox) are user-supplied; compatibility and availability vary. JAR, JavaScript and Python retain the existing runtime implementations. Source configuration and native catalogue downloads use a shared bounded OkHttp transport.
+The unreleased source adds a native [media center](docs/media-center.md): a unified library, cross-source search, configurable API mirrors, QR phone setup, daily configuration refresh, Media3 playback and resume. **Without a local build configuration, the APK contains no subscriptions.** Add one at runtime in **影视 → 设置 → 来源配置**, using TV entry or a phone QR code. Private builds can read `banana-tv.config.json` automatically; see [subscription setup](docs/subscriptions.md). Use the empty example explicitly for public builds. Full offline catalogs remain available through [catalog setup](docs/source-catalog.md). Upstream configurations such as [qist/tvbox](https://github.com/qist/tvbox) are user-supplied; compatibility and availability vary. Private development directly reuses the existing JAR, JavaScript and Python runtimes. The completed independent HTTP transport remains in use; experimental replacements are excluded from the default build. The runtime is not GPL-free.
+
+On paired devices, enter a PIN to switch to Banana mode. Use 退出模式 to lock it again. Web filters apply to the catalog. TV filters apply to loaded titles.
 
 Provider subcategories are available below the shared categories. Catalog results and posters have bounded disk caches; opening the library shows cached results during refresh, and a failed refresh keeps them available.
 
 These changes are not in the v0.1.11 download. [Media licenses](WALLPAPERS.md).
 
+## Desktop preview
 
-## Standalone source libraries
+The [macOS desktop app](desktop/README.md) uses MyGo and MoeJS. Add your own M3U subscriptions, open video links, or install a local JavaScript source plugin.
 
-The JAR, JavaScript and Python libraries can be built independently. They are not the default app backend: the app still uses media-core. See the [module architecture, build commands and integration limits](docs/source-runtime-rewrite.md).
+## Banana Server
+
+Pair the [Web and Android TV clients](apps/server/README.md) with Banana Server to search sources and share favorites and playback progress. On TV, open **影视**. The existing local library remains available.
 
 ## Install
 
@@ -60,7 +73,7 @@ You need Android 9 / API 28 or newer, a computer on the same private network, an
 
 ```sh
 adb connect TV_IP:5555
-adb -s TV_IP:5555 install -r app/build/outputs/apk/debug/app-debug.apk
+adb -s TV_IP:5555 install -r apps/tv/build/outputs/apk/debug/tv-debug.apk
 adb -s TV_IP:5555 shell am start -n com.sogud.bananatv/.MainActivity
 ```
 
@@ -70,9 +83,11 @@ Keep network debugging on a trusted network; never forward ADB to the Internet. 
 
 ### Install with an agent
 
-Clone the repository, open it in Codex, Claude Code or another coding assistant, and use:
+Open the checkout in your coding assistant and use the [agent installation guide](README.agents.md). It covers toolchain setup, separate emulator and TV builds, signing checks, subscriptions, troubleshooting and completion criteria. Start with:
 
-> Read AGENTS.md and docs/install.md. Inspect my TV at TV_IP first. Help me install and test Banana TV. Preserve the stock launcher and other accessibility services. Ask before changing Home, system packages or restarting the TV, and prepare recovery before any system change.
+> Read AGENTS.md and README.agents.md. Install Banana TV on TARGET, using its explicitly selected ADB server and serial. Preserve existing data and signing identity. Start in trial mode. Report what you verified and what remains unverified. Do not change Home, system packages or restart the TV without separate authorization.
+
+Replace `TARGET` with the intended emulator or TV. The agent must resolve an unknown target before installing.
 
 ## Compatibility and limits
 
@@ -97,16 +112,16 @@ Use JDK 17, Android SDK Platform 35 and Build Tools 34.0.0. Set `JAVA_HOME` and 
 ```sh
 git clone https://github.com/sogud/banana-tv.git
 cd banana-tv
-./gradlew --no-daemon :app:assembleDebug
+./gradlew --no-daemon :tv:assembleDebug
 ```
 
-Output: `app/build/outputs/apk/debug/app-debug.apk`. Future updates must keep `com.sogud.bananatv` and the same certificate. A signing mismatch requires the matching key; do not uninstall an existing version just to bypass it.
+Output: `apps/tv/build/outputs/apk/debug/tv-debug.apk`. Future updates must keep `com.sogud.bananatv` and the same certificate. A signing mismatch requires the matching key; do not uninstall an existing version just to bypass it.
 
-Source and instrumentation directories use `app/src/{main,androidTest}/java/com/sogud/bananatv/`, matching the Java namespace and component names.
+Source and instrumentation directories use `apps/tv/src/{main,androidTest}/java/com/sogud/bananatv/`, matching the Java namespace and component names.
 
-Release builds are unsigned unless all four signing variables are set: `BANANA_TV_KEYSTORE` (an external file), `BANANA_TV_STORE_PASSWORD`, `BANANA_TV_KEY_ALIAS`, `BANANA_TV_KEY_PASSWORD`. Keep the key and passwords outside Git. Run `:app:assembleRelease :app:lintRelease` with those variables for a signed build.
+Release builds are unsigned unless all four signing variables are set: `BANANA_TV_KEYSTORE` (an external file), `BANANA_TV_STORE_PASSWORD`, `BANANA_TV_KEY_ALIAS`, `BANANA_TV_KEY_PASSWORD`. Keep the key and passwords outside Git. Run `:tv:assembleRelease :tv:lintRelease` with those variables for a signed build.
 
-For firmware that refuses APKs declaring `CATEGORY_HOME`, `:app:assembleGuard` builds a package without that declaration (unsigned output: `app/build/outputs/apk/guard/app-guard-unsigned.apk`). It uses the same package/data and signing requirements; enable Home compatibility explicitly. Use the standard build when native Home works. [Guard setup and recovery](docs/install.md#guard-build).
+For firmware that refuses APKs declaring `CATEGORY_HOME`, `:tv:assembleGuard` builds a package without that declaration (unsigned output: `apps/tv/build/outputs/apk/guard/tv-guard-unsigned.apk`). It uses the same package/data and signing requirements; enable Home compatibility explicitly. Use the standard build when native Home works. [Guard setup and recovery](docs/install.md#guard-build).
 
 Source pointers and device diagnostics: [AGENTS.md](AGENTS.md). Contribution checks: [CONTRIBUTING.md](CONTRIBUTING.md). Release changes: [CHANGELOG.md](CHANGELOG.md).
 

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ui_background">#10141D</color>
+    <color name="ui_surface">#252D3C</color>
+    <color name="ui_panel">#1B1E25</color>
+    <color name="ui_panel_overlay">#BD1B1E25</color>
+    <color name="ui_panel_border">#33FFFFFF</color>
+    <color name="ui_text_primary">#F4F5F8</color>
+    <color name="ui_text_secondary">#B9C4D5</color>
+    <color name="ui_text_muted">#929CAA</color>
+    <color name="ui_focus">#F4F5F8</color>
+    <color name="ui_focus_text">#10141D</color>
+    <color name="ui_selected">#45536B</color>
+    <color name="ui_focus_ring">#F4F5F8</color>
+    <color name="ui_divider">#3A414E</color>
+    <color name="ui_error">#FFB9AD</color>
+    <color name="ui_accent">#D5E2FF</color>
+    <color name="ui_input">#14171D</color>
+    <color name="ui_player_overlay">#D010141D</color>
+    <color name="ui_dock_tint">#44141C2C</color>
+    <color name="ui_row">#08FFFFFF</color>
+</resources>

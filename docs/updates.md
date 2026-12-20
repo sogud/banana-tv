@@ -12,7 +12,7 @@ Downloads are bounded to 512 MiB. Before installation, the app checks size, SHA-
 
 Use a stable HTTPS manifest on an operator-controlled domain and immutable, versioned APK URLs. Put a mainland-accessible object store/CDN first and a second independent host or GitHub last. Metadata and APKs must both have a reachable path without GitHub. A CNAME alone does not establish mainland accessibility; check DNS, manifest, full APK download and TLS on actual mainland networks before announcing support.
 
-Set `app/src/main/assets/update-feeds.json` before building, in priority order:
+Set `apps/tv/src/main/assets/update-feeds.json` before building, in priority order:
 
 ```json
 [
@@ -49,13 +49,13 @@ Android references: [trusted installation sources](https://developer.android.com
 
 ## Focused emulator check
 
-Build `:app:assembleDebug` with `-PupdateFixture -PupdateFixtureCode=14` and copy the resulting APK to a temporary upgrade path. Then build `:app:assembleDebug :app:assembleDebugAndroidTest` with `-PupdateFixture` (versionCode 13). This uses the separate `com.sogud.bananatv.updatetest` package and the developer's debug certificate, never the owner's app data or release key.
+Build `:tv:assembleDebug` with `-PupdateFixture -PupdateFixtureCode=14` and copy the resulting APK to a temporary upgrade path. Then build `:tv:assembleDebug :tv:assembleDebugAndroidTest` with `-PupdateFixture` (versionCode 13). This uses the separate `com.sogud.bananatv.updatetest` package and the developer's debug certificate, never the owner's app data or release key.
 
 ```sh
 python3 tools/check_updates.py --server ADB_SERVER --serial emulator-SERIAL \
-  --current-apk app/build/outputs/apk/debug/app-debug.apk \
+  --current-apk apps/tv/build/outputs/apk/debug/tv-debug.apk \
   --upgrade-apk /path/to/fixture-14.apk \
-  --test-apk app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk \
+  --test-apk apps/tv/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk \
   --output /path/to/check-output
 ```
 

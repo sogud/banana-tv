@@ -2,11 +2,17 @@
 
 给安卓电视一个更安静的首页：中文设置、可调 Dock、动态壁纸、天气和配套屏保。
 
-[构建当前源码](#构建与来源) · [历史版 0.1.11](https://github.com/sogud/banana-tv/releases/tag/v0.1.11) · [English](README.md) · [安装与恢复](docs/install.md)
+[构建当前源码](#构建与来源) · [历史版 0.1.11](https://github.com/sogud/banana-tv/releases/tag/v0.1.11) · [Agent 安装指南](README.agents.md) · [English](README.md) · [安装与恢复](docs/install.md)
 
 ![首页布局示意，使用演示应用](docs/images/home-preview.svg)
 
 *布局示意图，非真实电视截图；应用列表取决于电视上已经安装的软件。*
+
+## 工作区
+
+三个应用共用一个 pnpm 工作区。Web 与 PWA 位于 `apps/web`，Node 服务位于 `apps/server`，原生 Android TV 位于 `apps/tv`。公共逻辑、分片处理、API、协议和[片源包](packages/sources/README.md)在 `packages/`，检测与目录同步在 `tools/source-check` 和 `tools/source-sync`。
+
+使用 Node 24 与 pnpm 11，在根目录执行 `pnpm install --frozen-lockfile --ignore-scripts` 和 `pnpm start`。执行 `pnpm build:tv` 构建不含私人订阅的调试包。配对后可在「影视」中输入 PIN 进入「Banana 模式」，选择「退出模式」重新锁定。
 
 ## 源码预览：0.1.12-dev
 
@@ -32,9 +38,11 @@ Java 命名空间、安装 ID 与组件统一为 `com.sogud.bananatv`。按新�
 - 可隐藏应用或进入电视的应用设置；隐藏不等于卸载。
 - 桌面没有广告位、账号系统或分析 SDK。仅天气启用后访问 Open-Meteo，自动城市定位另访问 ipwho.is。
 
-## 独立来源运行库
+Web 可按地区、类型、评分和年份筛选片单。电视筛选当前已加载的影片，加载更多时自动更新。
 
-JAR、JavaScript 和 Python 运行库可以独立构建；默认 App 仍使用 media-core，并未接入这些新模块。模块依赖、构建命令与集成边界见[运行库指南](docs/source-runtime-rewrite.md)。
+## Banana Server
+
+[Banana Server](apps/server/README.md) 为 Web 和 Android TV 提供来源搜索、收藏和跨设备续播。电视从「影视」配对，原有本地来源仍可单独使用。
 
 ## 安装
 
@@ -42,13 +50,17 @@ JAR、JavaScript 和 Python 运行库可以独立构建；默认 App 仍使用 m
 
 ```sh
 adb connect TV_IP:5555
-adb -s TV_IP:5555 install -r app/build/outputs/apk/debug/app-debug.apk
+adb -s TV_IP:5555 install -r apps/tv/build/outputs/apk/debug/tv-debug.apk
 adb -s TV_IP:5555 shell am start -n com.sogud.bananatv/.MainActivity
 ```
 
 把 `TV_IP` 换成电视的实际地址；端口和调试方式以电视为准。先试用，再按[文档](docs/install.md#native-home-on-the-development-tv)配置默认 Home。小米部分固件需要电脑 ADB 才能切回原桌面，不能把安装 APK 当成已接管 Home。维护后关闭不再需要的网络调试，不向公网开放 ADB。
 
-也可以克隆项目，让 Agent 先阅读 [AGENTS.md](AGENTS.md) 与安装文档，检查 Android 与固件版本后逐步安装；修改系统包和重启前需取得设备所有者的明确同意。
+### 让 Agent 安装
+
+在代码助手中打开项目，使用[给 Agent 的安装与操作指南](README.agents.md)。它包含环境准备、模拟器与电视构建、签名检查、订阅接入和排错。可以直接发给 Agent：
+
+> 阅读 AGENTS.md 和 README.agents.md，把 Banana TV 安装到我指定的模拟器或电视。先确认 ADB server、设备 serial、现有包名与签名，保留已有数据，按试用模式启动。报告实际验证结果；修改默认 Home、系统包或重启电视前，另行取得授权。
 
 ## 当前边界
 
@@ -62,20 +74,22 @@ v0.1.11 是首个公开预览版；当前源码为 0.1.12-dev。软件要求为 
 
 ## 构建与来源
 
-源码与测试目录统一为 `app/src/{main,androidTest}/java/com/sogud/bananatv/`，与 Java 命名空间、安装 ID 和组件名一致。
+源码与测试目录统一为 `apps/tv/src/{main,androidTest}/java/com/sogud/bananatv/`，与 Java 命名空间、安装 ID 和组件名一致。
 
 使用 JDK 17、Android SDK Platform 35 和 Build Tools 34.0.0：
 
 ```sh
-./gradlew --no-daemon :app:assembleDebug
+./gradlew --no-daemon :tv:assembleDebug
 ```
 
 整合后的源码采用 [GPL-3.0](LICENSE)，原桌面的 MIT 声明保留在 [LICENSE-MIT](LICENSE-MIT)，已发布 v0.1.11 仍为 MIT；Outfit 字体 SIL OFL 1.1；内置 *Spring* 视频与静态帧 CC BY 4.0，© Blender Foundation。原私人插画包不随公开源码或 APK 分发。素材修改与哈希见 [WALLPAPERS.md](WALLPAPERS.md)。
 
 ## 未发布：原生影视中心
 
-源码提供统一片库、跨源搜索、同片来源聚合、常驻分类栏、详情、线路与选集、原生播放及继续观看。**公开构建不内置任何影视源、订阅或个人地址。** 请在「影视 → 设置 → 来源配置」自行添加可信配置，也支持扫码后用手机填写。配置默认每天检查更新，失败时保留缓存。私用构建可显式指定保存在 Git 之外的聚合配置，见[来源配置维护](docs/source-catalog.md)。[qist/tvbox](https://github.com/qist/tvbox) 等上游由用户自行选择；我们维护聚合配置与兼容层，不维护上游接口，也不保证每个条目可播放。JAR、JavaScript 和 Python 保留现有运行时实现；来源配置和原生片库下载共用有大小限制及取消支持的 OkHttp 请求层。
+源码提供统一片库、跨源搜索、同片来源聚合、常驻分类栏、详情、线路与选集、原生播放及继续观看。**未提供本地构建配置时，APK 不内置订阅。** 请在「影视 → 设置 → 来源配置」自行添加可信配置，也支持扫码后用手机填写。私用构建会自动读取根目录 `banana-tv.config.json`，见[订阅配置](docs/subscriptions.md)；公开构建应显式选择空白示例。配置默认每天检查更新，失败时保留缓存。完整离线目录仍可通过参数指定，见[来源配置维护](docs/source-catalog.md)。[qist/tvbox](https://github.com/qist/tvbox) 等上游由用户自行选择；我们维护聚合配置与兼容层，不维护上游接口，也不保证每个条目可播放。私用开发版直接复用现有 JAR、JavaScript 和 Python 运行时，保留已完成的自研 HTTP 层；实验替代实现不进入默认构建。当前版本仍包含 GPL 代码。
 
 大类下方现可选择片源提供的二级分类。片库结果和海报支持有容量上限的本地缓存；打开时先展示已有内容，后台更新失败时仍保留缓存。
 
 整合后的源码采用 GPL-3.0；原桌面的 MIT 版权声明保留在 LICENSE-MIT，已发布的 v0.1.11 协议不变。
+
+[使用文档](docs/quick-start.md) · [订阅与打包](docs/subscriptions.md) · [功能对照](docs/comparison.md)

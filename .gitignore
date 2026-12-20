@@ -26,8 +26,8 @@ captures/
 # The workspace reference-clone ignore must not hide this Java package.
 !media-core/src/main/java/com/github/
 !media-core/src/main/java/com/github/**
-!app/src/catvodBridge/java/com/github/
-!app/src/catvodBridge/java/com/github/**
+!apps/tv/src/catvodBridge/java/com/github/
+!apps/tv/src/catvodBridge/java/com/github/**
 
 # Private development records; public usage and contribution guides stay tracked.
 /PLAN.md
@@ -40,3 +40,12 @@ captures/
 /docs/qist-compatibility.md
 /docs/roadmap.md
 /docs/tvbox-source-research.md
+/TODO.md
+/DECISIONS.md
+node_modules/
+/apps/server/*.sqlite*
+/apps/server/sources.json
+
+/packages/sources/*.bundle
+/packages/sources/*.pending
+/packages/sources/*.pem

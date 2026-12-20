@@ -1,0 +1,8 @@
+{
+  "name": "@banana/tv",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "cd ../.. && ./gradlew :tv:assembleDebug -PsubscriptionsConfig=banana-tv.config.example.json"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "profiles": ["home", "private"],
+  "sources": [
+    {"id":"spring","type":"sample","name":"本地短片","profiles":["home"]}
+  ]
+}

@@ -2,14 +2,14 @@
 
 The unreleased source integrates FongMi's CatVod core into Banana TV. Home → **影视** opens a native browser and Media3 player in the same application. The separate FongMi app is not launched or required.
 
-**影视** and **直播** are full-size Home tiles. Live opens the last channel, or an available channel on first use. Both follow the configured size and focus animation and can be moved by long-press.
+Open **影视** to browse the catalog and resume playback. The current launcher has no separate live tile.
 
 ## Use
 
 For phone setup, supported configuration formats and troubleshooting, read [影视源接入与订阅配置](subscriptions.md#手机扫码接入).
 
 1. Open **影视**. Public builds start with an empty library. Add your own trusted configuration through **设置 → 来源配置** or its phone QR page. Private builds can explicitly supply a local catalog; see [catalog setup](source-catalog.md).
-2. Browse one combined home and shared movie, series, anime, variety, documentary and other categories. A second row restores the providers' available subcategories, such as action, comedy and regional series, with equivalent names combined. **全部** returns to the broad category. A provider without the selected subcategory contributes no unrelated films. Both rows stay above the scrolling poster grid during loading, empty results and failures. Press Up from the first poster row to return to the selected subcategory; Left/Right and Confirm switch directly. **搜索** searches all enabled searchable providers.
+2. Browse one combined home and shared movie, series, anime, variety, documentary and other categories. A second row restores the providers' available subcategories, such as action, comedy and regional series, with equivalent names combined. **全部** returns to the broad category. A provider without the selected subcategory contributes no unrelated films. Both rows stay above the scrolling poster grid during loading, empty results and failures. Press Up from the first poster row to reach **筛选**, then continue up to the category controls; Left/Right and Confirm switch directly. **搜索** searches all enabled searchable providers.
 3. Open a title and press the initially focused **开始播放** button, or resume from the displayed saved position. The detail page shows the poster, a short summary and the main actions. **选集** moves focus into the episode grid; selecting an episode plays it directly. Films with one episode omit the grid. **播放选项** contains source and numbered line choices. Changing either returns focus to the play button. Each provider keeps its own IDs and episode lists. Matching entries discovered in the background become available in the source menu without moving focus. Opening **影视** defaults to **最近播放**, ahead of the category tabs. Its poster cards show the last episode and position; selecting one opens playback directly at that saved position. Long-press a card or press Menu for details or removal. There is no separate continue-watching screen.
 4. **设置 → 内容来源** enables or disables providers for home, categories and search. These choices are saved per configuration. **设置 → 来源配置** imports a configuration, switches bundled/custom configurations, or refreshes the saved custom URL. Invalid updates preserve the last valid copy.
 
@@ -17,7 +17,7 @@ Media settings, source choices, search, address entry, QR setup and player line 
 
 **添加来源** still accepts trusted HTTP(S) JSON configuration URLs. Validated custom configuration is saved in private app storage. The browser opens its local configuration immediately and checks the saved URL in the background at most daily, with a three-second timeout. A valid update is staged for the next browser entry, so it cannot replace sources used by a live search or player. A failed check retains the cached copy and may retry on another entry after one hour. **设置 → 来源配置 → 自动更新** can disable checking, and **更新配置** requests it immediately. **扫码配置来源** opens a temporary local phone page for entering your private address. No owner-specific URL is bundled. Failed imports preserve the previous configuration. Imported sources can execute code with the app's access; no personal source, account or credential is bundled or published.
 
-The public catalog input is `app/catalog/public.json` and must remain empty. The build generates `assets/media-sources.json`; an explicit `-PprivateMediaSources=/path/to/private/sources.json` may replace its contents for a private build. Configurations, mirrors and executable source files are not supplied by the public build.
+The public catalog input is `apps/tv/catalog/public.json` and must remain empty. The build generates `assets/media-sources.json`; an explicit `-PprivateMediaSources=/path/to/private/sources.json` may replace its contents for a private build. Configurations, mirrors and executable source files are not supplied by the public build.
 
 For JSON sites, an optional `mirrors` array lists up to two equivalent APIs from the same provider. HTTP failures, invalid JSON and invalid response shapes trigger the next endpoint. Each attempt is limited to seven seconds, with a twenty-second total request budget. The working endpoint is reused for that loaded source; search parameters and headers are retained. When every endpoint fails, the app shows retry and settings controls. It never treats another provider's IDs as equivalent or disables HTTPS checks.
 
@@ -28,18 +28,6 @@ HTTP media is supported for legacy sources and the loopback source proxy. HTTPS 
 ## Playback controls
 
 With controls hidden, Confirm pauses or resumes, and Left/Right seeks ten seconds while preserving pause state. Up, Down or the first Back opens a single bottom control bar with title, source, progress, playback buttons and episode/source/options menus. Paused controls stay visible; playing controls hide after five seconds. The focused progress bar also seeks in ten-second steps. Back while controls are visible asks before leaving; **继续观看** has initial focus. Back inside a menu closes that menu. Home confirmation requires Banana TV's accessibility key service and firmware that forwards Home events. Menu opens playback settings; speed and picture size persist between sessions. Loading and buffering show a status message until playback recovers or fails.
-
-## Live TV
-
-Open **影视 → 直播** and add up to six HTTP(S) M3U or standard TVBox TXT channel playlists, one URL per line through **直播订阅** or its phone QR page. An XMLTV guide URL is optional; a playlist's `url-tvg` / `x-tvg-url` is used when no override is entered. XML and gzip guides are supported. Channel addresses are never bundled in public builds. UDP multicast, DRM and account-based IPTV portals are not supported.
-
-The merged channel list is cached in private app storage and reused in memory for channel switching. The channel list opens its saved copy immediately. It refreshes a subscription older than one day on entry; **更新订阅** refreshes manually. Invalid downloads retain the previous list. Guides cache the upcoming day and refresh on entry at most hourly. A failed guide update does not prevent viewing. These checks happen while Live TV is open; there is no background polling service.
-
-After the first live picture appears, the player checks up to four neighboring channels in the selected group, using two workers. Changing channel cancels those checks. Unchecked channels can be selected immediately and checked on demand; channels whose enabled lines all failed stay hidden. **直播设置 → 检测分组** retries failed checks without waiting for their cooldown, and changes to **取消检测** while running. The line menu shows successfully checked entries with stable line numbers. A check follows playlists to a media sample. It establishes reachability, not decoding or long-term reliability. Successful observations last up to six hours; playback failure immediately invalidates the line. HTTPS verification stays enabled.
-
-CCTV, satellite and local channels use shared groups. Local channels also have province groups; the selected group persists across restarts. Known radio-only addresses are excluded, and playback rejects an audio-only line without marking it as a successful TV picture. Channel keys stay within that group and skip known failures when filtering is enabled. Long-press a channel or press Menu to toggle its favorite; **收藏** filters the list and **最近播放** shows the last successfully viewed channel. Common CCTV, satellite and local channel aliases are normalized before merging subscriptions. SD/HD entries of the same channel become alternate lines; CCTV-4 regional versions and separate 4K/8K channels remain separate. Exact duplicate URLs and headers are removed. Sources with no media extension are identified before playback, with bounded requests that are cancelled when leaving or switching channels. The row shows the number of recently checked reachable lines against all candidate lines. Repeating a group check prioritizes unchecked backups. In the player, **Menu → 线路 → 检测备用线路** checks the current channel’s other addresses while playback continues, then shows each result. Checks can be cancelled; switching still requires a choice. **停用当前线路** pauses and excludes a misleading or unwanted address from automatic selection and future checks. This local preference survives subscription refreshes; explicitly selecting that line restores it. **直播订阅 → 仅显示央视、卫视和地方台** filters unrelated groups without deleting their entries. Any failed subscription download preserves the previous complete configuration. Playlist user-agent/referrer options and standard URL header suffixes are supported.
-
-Playback reuses the Media3 player and video surface between channels. With controls hidden, Up/Down changes channel and Confirm opens a left-side channel panel, initially focused on the current channel. Left returns to the group column; Up/Down changes the selected group and Right enters its channels. Selecting a channel plays it directly. **直播设置** contains subscription, refresh and group-check actions. Dedicated channel keys work too. The app keeps the previous picture while preparing a new channel, with loading feedback above it. Failed lines are excluded, a brief message accompanies an automatic attempt at another line in the same channel, and an unavailable-channel panel offers the channel list or retry when no candidate works. Live TV does not add entries to film history.
 
 ## Source selection and recovery
 
@@ -81,7 +69,7 @@ Choose the device's actual ABI. The host validates package identity, upstream si
 
 Implemented: local configuration cache, unified home and categories, persistent category navigation, source enable/disable settings, manual and daily remote-configuration refresh, QR phone source setup, incremental cross-site search and grouped results, nested provider folders, native details/lines/episodes, HTTP(S) MP4/HLS/DASH playback, ordinary web-player resolution, configured JSON/web parsers, next episode, line switching, real progress and resume. Normal builds run both media activities in a dedicated `:media` process, so a source terminating its own process does not terminate the Home process. These processes share the app UID and granted permissions. Network work runs off the UI thread; the source proxy binds only to loopback. No public HTTP remote endpoint is added.
 
-Not implemented: a server-side film index, Node.js sites, encrypted configuration/depot formats, JAR-specific mixed parsers, DRM services or cloud history sync. Source-specific account/configuration screens and native helper programs are not integrated. Arbitrary third-party adapters require separate source/device tests. This is not complete parity with FongMi.
+[Banana Server](../apps/server/README.md) can index films and synchronize supported playback progress. The native source host does not support Node.js sites, encrypted configuration/depot formats, JAR-specific mixed parsers, or DRM services. Source-specific account/configuration screens and native helper programs are not integrated. Arbitrary third-party adapters require separate source/device tests. This is not complete parity with FongMi.
 
 ## Code
 
@@ -102,9 +90,9 @@ Configuration and history live in the app's private `files/media/` and `media` p
 Build an isolated package so the owner's installed Banana TV and preferences remain untouched:
 
 ```sh
-./gradlew --no-daemon -PmediaFixture :app:assembleDebug :app:assembleDebugAndroidTest
-adb -P ADB_SERVER_PORT -s EMULATOR_SERIAL install -r app/build/outputs/apk/debug/app-debug.apk
-adb -P ADB_SERVER_PORT -s EMULATOR_SERIAL install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+./gradlew --no-daemon -PmediaFixture :tv:assembleDebug :tv:assembleDebugAndroidTest
+adb -P ADB_SERVER_PORT -s EMULATOR_SERIAL install -r apps/tv/build/outputs/apk/debug/tv-debug.apk
+adb -P ADB_SERVER_PORT -s EMULATOR_SERIAL install -r apps/tv/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 python3 tools/check_media.py --adb /path/to/adb --server ADB_SERVER_PORT --serial EMULATOR_SERIAL
 ```
 
@@ -128,7 +116,7 @@ Fixture builds intentionally run media code in the instrumentation process for i
 
 ## Opt-in physical-TV playback check
 
-`-PliveTvProbe :app:assembleReleaseAndroidTest` builds a separate, matching-signed test APK for the normal app's `:media` process. Install it only on the explicitly selected TV, then run:
+`-PliveTvProbe :tv:assembleReleaseAndroidTest` builds a separate, matching-signed test APK for the normal app's `:media` process. Install it only on the explicitly selected TV, then run:
 
 ```sh
 adb -P ADB_SERVER_PORT -s TV_SERIAL shell am instrument -w -e live_tv true com.sogud.bananatv.test/com.sogud.bananatv.media.LiveTvPlaybackProbe

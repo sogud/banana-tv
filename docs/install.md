@@ -158,9 +158,9 @@ The Android permission behavior is described by the [Android 9 SettingsProvider 
 The framework-only startup probe targets the Release build and records whether the first actual application draw already has a wallpaper. It does not capture hardware video output.
 
 ```sh
-./gradlew --no-daemon :app:assembleRelease :app:assembleReleaseAndroidTest
-adb -s TV_IP:5555 install -r app/build/outputs/apk/release/app-release.apk
-adb -s TV_IP:5555 install -r app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
+./gradlew --no-daemon :tv:assembleRelease :tv:assembleReleaseAndroidTest
+adb -s TV_IP:5555 install -r apps/tv/build/outputs/apk/release/tv-release.apk
+adb -s TV_IP:5555 install -r apps/tv/build/outputs/apk/androidTest/release/tv-release-androidTest.apk
 adb -s TV_IP:5555 shell am instrument -w com.sogud.bananatv.test/com.sogud.bananatv.WallpaperStartupProbe
 ```
 
@@ -256,7 +256,7 @@ Choose **设置 → 壁纸 → 更新每日图片** to opt into Bing downloads. 
 
 ## Guard build
 
-Use the normal release first. Only when firmware rejects a package declaring `CATEGORY_HOME`, build `:app:assembleGuard` with the same four signing variables as a release. Without signing variables, the output is `app/build/outputs/apk/guard/app-guard-unsigned.apk`; a signed build produces `app-guard.apk`. Its main activity remains `com.sogud.bananatv/.MainActivity`, but it does not register as native Home. The owner must enable the reversible accessibility-based Home compatibility service. Updating a working native-Home installation to Guard can return Home to the stock launcher, so prepare ADB recovery first.
+Use the normal release first. Only when firmware rejects a package declaring `CATEGORY_HOME`, build `:tv:assembleGuard` with the same four signing variables as a release. Without signing variables, the output is `apps/tv/build/outputs/apk/guard/tv-guard-unsigned.apk`; a signed build produces `app-guard.apk`. Its main activity remains `com.sogud.bananatv/.MainActivity`, but it does not register as native Home. The owner must enable the reversible accessibility-based Home compatibility service. Updating a working native-Home installation to Guard can return Home to the stock launcher, so prepare ADB recovery first.
 
 To return to the standard build, install a standard APK signed by the same key and restore the system's default-Home selection. Keep the stock launcher installed. This variant is not a firmware replacement.
 

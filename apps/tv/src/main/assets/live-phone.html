@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>直播订阅 · Banana TV</title>
+<style>
+:root{color-scheme:light dark;font-family:system-ui,sans-serif;background:#f2f3f6;color:#17202c}body{max-width:540px;margin:0 auto;padding:36px 24px}h1{font-size:26px}p{color:#566174;line-height:1.7}label{display:block;margin:24px 0 10px}input,textarea,button{box-sizing:border-box;font:inherit;border:1px solid #b6c1d1;border-radius:12px;padding:14px;width:100%;background:#fff;color:inherit}input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid #497ed2}button{margin-top:24px;background:#26364f;color:white;cursor:pointer}button:disabled{opacity:.55;cursor:wait}#status{margin-top:24px;line-height:1.7}@media(prefers-color-scheme:dark){:root{background:#11151d;color:#f5f7fa}p{color:#b6c1d1}input,textarea{background:#252d3b;border-color:#465166}button{background:#dee9ff;color:#142038}}
+</style>
+<h1>直播订阅</h1>
+<p>填写你自己的频道列表地址。同一频道会合并显示，不同播放地址保留为备用线路。地址只保存在电视本机，不会上传到 Banana TV 的服务器。</p>
+<form id="form">
+<label for="url">M3U / TVBox TXT 频道列表</label><textarea id="url" rows="5" placeholder="每行一个订阅地址，最多 6 个" maxlength="8192" required autocomplete="off" spellcheck="false"></textarea>
+<label for="epg">XMLTV 节目单（可选）</label><input id="epg" type="url" inputmode="url" placeholder="https://…/guide.xml" maxlength="4096" autocomplete="off" spellcheck="false">
+<p>节目单留空时，使用频道列表中声明的地址。仅支持 HTTP(S) 频道；任一订阅无法更新时，会保留此前的完整配置。</p>
+<button id="submit">保存到电视</button></form>
+<div id="status" role="status" aria-live="polite"></div>
+<p>手机需与电视连接同一个网络。关闭电视上的二维码窗口或十分钟后，此页面失效。</p>
+<script>
+const base=location.pathname.replace(/\/$/,'');
+const form=document.getElementById('form'),button=document.getElementById('submit'),status=document.getElementById('status');
+let timer;
+async function request(options){
+  const response=await fetch(base+'/api/source',options);
+  if(!response.ok)throw Error(response.status===410?'配对已到期，请在电视上重新扫码。':'保存失败，请检查地址，并确认电视上的二维码窗口仍然打开。');
+  return response.json();
+}
+async function poll(){
+  try{
+    const result=await request();
+    if(result.state==='saved'){
+      status.textContent='频道列表已保存到电视。节目单会继续更新。';form.reset();button.disabled=false;return;
+    }
+    if(result.state==='error'){status.textContent='无法载入频道列表，请检查地址或网络。之前的订阅已保留。';button.disabled=false;return;}
+    timer=setTimeout(poll,600);
+  }catch(error){status.textContent=error.message;button.disabled=false;}
+}
+form.onsubmit=async event=>{
+  event.preventDefault();clearTimeout(timer);button.disabled=true;status.textContent='电视正在下载频道列表…';
+  try{await request({method:'POST',body:new URLSearchParams({value:document.getElementById('url').value.trim(),epg:document.getElementById('epg').value.trim()})});await poll();}
+  catch(error){status.textContent=error.message;button.disabled=false;}
+};
+</script></html>
