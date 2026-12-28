@@ -1,45 +1,30 @@
 <!doctype html>
 <html lang="zh-CN">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width,initial-scale=1,viewport-fit=cover"
-  />
-  <title>Banana TV · 等待连接</title>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>独立播放 · Banana TV</title>
   <style>
-    body {
-      background: #0c0e15;
-      color: #f5f6fa;
-      font: 16px system-ui;
-      display: grid;
-      min-height: 90vh;
-      place-items: center;
-      text-align: center;
-      margin: 0 24px;
-    }
-    img {
-      border-radius: 19px;
-    }
-    h1 {
-      font-size: 22px;
-    }
-    p {
-      color: #b0b6c6;
-      margin: 12px 0 32px;
-    }
-    a {
-      display: inline-block;
-      background: #a9d4ff;
-      color: #0c1826;
-      text-decoration: none;
-      font-weight: 700;
-      border-radius: 24px;
-      padding: 14px 32px;
-    }
+    :root { color-scheme: dark; background:#0c0e15; color:#f5f6fa; font:16px system-ui }
+    body { max-width:880px; margin:6vh auto; padding:0 6vw }
+    header { display:flex; align-items:center; gap:12px }
+    h1 { flex:1; font-size:22px }
+    a { color:#a9d4ff; text-decoration:none }
+    video { width:100%; max-height:56vh; background:black; border-radius:14px }
+    p { color:#b0b6c6; line-height:1.6 }
+    button { font:inherit; padding:14px 18px; border:0; border-radius:12px; cursor:pointer }
+    #list button { width:100%; margin-bottom:8px; background:#202735; text-align:left; overflow-wrap:anywhere }
+    #clear { color:#ffa69e; background:none }
   </style>
-  <main>
-    <img src="/icon-180.png" width="80" height="80" alt="Banana TV" />
-    <h1>暂时连不上 Banana TV</h1>
-    <p>请检查 Wi-Fi，并确认 Mac mini 已开机。</p>
-    <a href="/">重新连接</a>
-  </main>
+  <script defer src="/hls.js"></script>
+  <script type="module" src="/offline.mjs"></script>
+  <link rel="stylesheet" href="/page-fullscreen.css">
+</head>
+<body>
+  <header><img src="/icon-180.png" width="42" height="42" alt=""><h1>独立播放</h1><a href="/">连接服务器</a></header>
+  <div id="stage"><video controls playsinline hidden></video></div>
+  <p role="status">直连播放时选择「保存到本机片单」，即可在这里打开。仅保存最近 30 个地址，播放仍需网络。</p>
+  <div id="list"></div>
+  <button id="clear" hidden>清空本机片单</button>
+</body>
 </html>

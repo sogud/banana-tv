@@ -36,10 +36,14 @@ for (const [path, file, type] of [
   ['/app.webmanifest', '../web/app.webmanifest', 'application/manifest+json'],
   ['/pwa.mjs', '../web/pwa.mjs', 'text/javascript'],
   ['/sw.js', '../web/sw.js', 'text/javascript'],
+  ['/local-player.mjs', '../web/local-player.mjs', 'text/javascript'],
+  ['/offline.mjs', '../web/offline.mjs', 'text/javascript'],
   ['/offline.html', '../web/offline.html', 'text/html; charset=utf-8'],
   ...[180, 192, 512].map((n) => [`/icon-${n}.png`, `../web/icon-${n}.png`, 'image/png']),
   ['/management.mjs', '../web/management.mjs', 'text/javascript'],
   ['/client.mjs', '../web/client.mjs', 'text/javascript'],
+  ['/page-fullscreen.mjs', '../web/page-fullscreen.mjs', 'text/javascript'],
+  ['/page-fullscreen.css', '../web/page-fullscreen.css', 'text/css'],
   ['/style.css', '../web/style.css', 'text/css'],
   ['/types/routes.mjs', '../../packages/types/routes.mjs', 'text/javascript'],
   ['/shared/api.mjs', '../../packages/sdk/api.mjs', 'text/javascript'],
@@ -261,7 +265,7 @@ async function handle(req, res) {
   res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
   res.setHeader(
     'Content-Security-Policy',
-    "default-src 'self'; img-src 'self' blob:; media-src 'self' blob: https: http:; worker-src blob: 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    "default-src 'self'; img-src 'self' blob:; media-src 'self' blob: https: http:; connect-src 'self' https:; worker-src blob: 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
   );
   const { pathname: path, searchParams: params } = new URL(req.url, 'http://localhost');
   const post = req.method === 'POST';
@@ -277,7 +281,7 @@ async function handle(req, res) {
     if (path === '/offline.html')
       res.setHeader(
         'Content-Security-Policy',
-        "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
+        "default-src 'none'; script-src 'self'; media-src blob: https:; connect-src 'self' https:; worker-src 'self' blob:; img-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
       );
     return res.writeHead(200, { 'Content-Type': type }).end(body);
   }

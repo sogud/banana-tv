@@ -1,8 +1,11 @@
+import { pageFullscreen } from './page-fullscreen.mjs';
+import { attach, keep, clearClips } from './local-player.mjs';
 import { management } from './management.mjs';
 import { api, setupIssue, usernameOf } from '/shared/api.mjs';
 
 const $ = (id) => document.getElementById(id);
 const video = document.querySelector('video');
+const exitPageFullscreen = pageFullscreen(video);
 let token = sessionStorage.getItem('banana.device') || localStorage.getItem('banana.device');
 let lastReported;
 let view = 'all',
@@ -16,6 +19,7 @@ const message = (value) => {
 };
 const clock = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 function show(id) {
+  if (id !== 'detail') exitPageFullscreen();
   for (const section of document.querySelectorAll('main>section')) section.hidden = section.id !== id;
   $('browseNav').hidden = id !== 'library';
   $('space').hidden = id === 'connect';
@@ -226,6 +230,7 @@ function touch() {
   if (grant) expiry = setTimeout(() => location.reload(), 1800000);
 }
 function reset() {
+  exitPageFullscreen();
   generation++;
   selectedCard = null;
   stop(false);
@@ -268,6 +273,7 @@ function reset() {
   $('unlock').close();
 }
 function forgetToken() {
+  clearClips();
   localStorage.removeItem('banana.device');
   sessionStorage.removeItem('banana.device');
   token = null;
@@ -1078,11 +1084,12 @@ function save() {
 }
 let startup;
 function stop(report = true) {
+  $('keepClip').hidden = true;
+  video.onloadedmetadata = video.onerror = null;
   clearTimeout(startup);
   if (report) save();
   playing = null;
   generation++;
-  video.onloadedmetadata = video.onerror = null;
   hls?.destroy();
   hls = null;
   video.pause();
@@ -1101,6 +1108,16 @@ function reportStart(ok) {
 async function failover(key) {
   if (key !== generation) return;
   clearTimeout(startup);
+  if (playing?.relay) {
+    const { relay, ticket, id, episode, line } = playing;
+    if (playing.started && video.currentTime > 0) {
+      current.seconds = video.currentTime;
+      current.episode = episode;
+    }
+    stop(false);
+    loading('直连不畅，正在改用服务器中转…');
+    return openRoute({ id, episode, line }, { ...relay, ticket });
+  }
   reportStart(false);
   if (pref.switchLine) {
     const i = Array.from($('line').options).findIndex((_, i) => !tried.has(i));
@@ -1109,6 +1126,7 @@ async function failover(key) {
       return play(true);
     }
   }
+  exitPageFullscreen();
   stop(false);
   overlay('重新播放');
   message('播放失败，请重试或切换线路。');
@@ -1129,15 +1147,25 @@ async function play(retry = false) {
     return failover(key);
   }
   if (key !== generation) return;
+  openRoute(pick, result);
+}
+function openRoute(pick, result) {
+  const key = generation;
+  const direct = !grant && result.directUrl?.startsWith('https://') && result.url.startsWith('/stream/');
   lastReported = undefined;
   playing = { ...pick, ticket: result.ticket };
+  if (direct) {
+    playing.relay = { url: result.url, hls: result.hls };
+    playing.local = { url: result.directUrl, hls: result.hls,
+      name: current.name + ' · ' + current.episodes[pick.episode].name };
+  }
   video.hidden = false;
   function watchStart() {
     if (key !== generation) return;
     if (document.hidden) startup = setTimeout(watchStart, 5000);
     else failover(key);
   }
-  startup = setTimeout(watchStart, pref.switchLine && $('line').length > 1 ? 15000 : 30000);
+  startup = setTimeout(watchStart, direct ? result.directTimeoutMs || 6000 : pref.switchLine && $('line').length > 1 ? 15000 : 30000);
   // The bundled silent sample needs no audio permission on mobile browsers.
   video.muted = current.poster === '/sample.jpg';
   video.onloadedmetadata = () => {
@@ -1153,27 +1181,15 @@ async function play(retry = false) {
     });
   };
   video.onerror = () => failover(key);
-  if (result.hls && !video.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) {
-    hls = new Hls({
-      maxBufferLength: 45,
-      maxMaxBufferLength: 90,
-      backBufferLength: 30,
-      maxBufferSize: 32 * 1024 * 1024,
-    });
-    hls.on(Hls.Events.ERROR, (_, data) => {
-      if (data.fatal) failover(key);
-    });
-    const height = { '4K': 2160, '1080P': 1080, '720P': 720 }[pref.quality];
-    if (height)
-      hls.on(Hls.Events.MANIFEST_PARSED, () => {
-        if (key !== generation) return;
-        const cap = hls.levels.findLastIndex((l) => l.height > 0 && l.height <= height);
-        if (cap >= 0) hls.autoLevelCapping = cap;
-      });
-    hls.loadSource(result.url);
-    hls.attachMedia(video);
-  } else video.src = result.url;
+  const height = { '4K': 2160, '1080P': 1080, '720P': 720 }[pref.quality];
+  hls = attach(video, direct ? playing.local : result, () => failover(key), height);
 }
+$('keepClip').onclick = run(async () => {
+  if (!playing?.local || grant) return;
+  keep({ ...playing.local, seconds: video.currentTime });
+  $('keepClip').hidden = true;
+  message('已保存在本机，可在独立播放中打开。');
+});
 $('play').onclick = run(async () => {
   if (playing && !video.error && $('play').textContent === '点击播放') {
     try {
@@ -1186,6 +1202,7 @@ $('play').onclick = run(async () => {
 });
 video.onplaying = () => {
   if (!playing) return;
+  if (!playing.started && playing.local && current.kind !== 'live') $('keepClip').hidden = false;
   playing.started = true;
   clearTimeout(startup);
   reportStart(true);
@@ -1194,7 +1211,16 @@ video.onplaying = () => {
   message('');
 };
 video.onwaiting = () => {
-  if (playing && !video.paused && $('play').hidden) loading('正在缓冲…');
+  if (playing && !video.paused && $('play').hidden) {
+    loading('正在缓冲…');
+    if (playing.started && playing.relay) {
+      const key = generation;
+      clearTimeout(startup);
+      startup = setTimeout(() => {
+        if (!video.paused && video.readyState < 3 && !document.hidden) failover(key);
+      }, 8000);
+    }
+  }
 };
 video.onpause = save;
 video.onended = () => {

@@ -151,4 +151,5 @@
         <item>日间模式</item>
         <item>夜间模式</item>
     </string-array>
+    <string name="media_relay_retry">直连不畅，正在改用服务器中转…</string>
 </resources>

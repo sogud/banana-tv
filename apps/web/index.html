@@ -16,6 +16,7 @@
     <link href="/style.css" rel="stylesheet" />
     <script defer src="/hls.js"></script>
     <script type="module" src="/client.mjs"></script>
+    <link rel="stylesheet" href="/page-fullscreen.css">
   </head>
   <body>
     <header>
@@ -187,6 +188,7 @@
         </section>
         <section id="prefs">
           <h3>播放偏好</h3>
+          <a href="/offline.html">独立播放 · 本机片单</a>
           <form id="playSettings">
             <label
               >优先清晰度<select id="quality">
@@ -353,6 +355,7 @@
         </div>
         <div id="watchInfo">
           <h1 id="title"></h1>
+          <button id="keepClip" hidden>保存到本机片单</button>
           <p id="description"></p>
           <div id="showInfo" hidden></div>
           <div id="choices">
@@ -379,6 +382,7 @@
       <aside id="connection" hidden>
         <h2>暂时连不上 Banana TV</h2>
         <p>请检查 Wi-Fi，并确认 Mac mini 已开机。</p>
+        <a href="/offline.html">打开本机片单</a>
         <button id="reconnect" class="primary">重新连接</button>
       </aside>
       <p role="status" id="notice"></p>

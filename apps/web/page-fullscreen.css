@@ -1,0 +1,53 @@
+#stage { position: relative; }
+#stage .page-size {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 13px;
+  min-height: 44px;
+  border: 1px solid #ffffff30;
+  border-radius: 24px;
+  background: #090c13bd;
+  color: white;
+  font: 500 14px system-ui;
+  cursor: pointer;
+  transition: opacity .16s;
+}
+#stage .page-size::before {
+  content: '';
+  width: 16px;
+  height: 11px;
+  border: 1.5px solid;
+  border-top-width: 3px;
+  border-radius: 3px;
+}
+#stage video[hidden] ~ .page-size { display: none; }
+#stage.idle .page-size:not(:focus-visible):not(:hover) { opacity: 0; pointer-events: none; }
+html.page-full, html.page-full body { overflow: hidden; }
+html.page-full #stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  margin: 0;
+  background: #000;
+  border-radius: 0;
+  overflow: hidden;
+}
+html.page-full #stage video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+  border-radius: 0;
+}
+html.page-full #stage .page-size {
+  top: calc(10px + env(safe-area-inset-top));
+  right: calc(10px + env(safe-area-inset-right));
+}

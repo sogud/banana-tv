@@ -1,3 +1,4 @@
+import { playbackRoutes } from '../../packages/player/routes.mjs';
 import { cache, revision } from './cache.mjs';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
@@ -70,7 +71,6 @@ export async function checkVideo(source, items) {
 export async function openStream(device, source, item, line) {
   const opened = Date.now(),
     stream = await resolveStream(source, item, line);
-  if (source.type === 'direct' && source.directPlay === true) return { url: stream.url, hls: !!stream.hls };
   sweep();
   if (tickets.size >= 512) throw Error('Too many streams');
   const token = secret();
@@ -86,7 +86,8 @@ export async function openStream(device, source, item, line) {
     resources: new Map([[key, stream.url]]),
     expires: Date.now() + lifetime,
   });
-  return { url: '/stream/' + token + '/' + key, hls: !!stream.hls, ticket: token };
+  const relay = '/stream/' + token + '/' + key;
+  return { ...playbackRoutes(device.profile, source, stream, relay), ticket: token };
 }
 export function rendered(device, body) {
   const ticket = tickets.get(body.ticket);

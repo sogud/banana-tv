@@ -131,7 +131,7 @@ final class ServerLibrary {
     }
     void bootstrap() {
         ServerClient c = home;
-        if (c == null || engine.bundleRevision()>0 || !engine.autoRefresh()) return;
+        if (c == null || !available() || !engine.usingBuiltIn() || engine.bundleRevision()>0 || !engine.autoRefresh()) return;
         try { engine.acceptCatalog(c.request("source-bundle",null)); }
         catch (Exception unavailable) { /* The native catalog works without pairing. */ }
     }
@@ -221,7 +221,13 @@ final class ServerLibrary {
         String url = stream.getString("url");
         if (url.startsWith("/stream/")) url = c.base+url;
         if (!url.startsWith("https://") && !url.startsWith("http://")) throw new java.io.IOException();
-        return body("url",url,"format",stream.optBoolean("hls")?"hls":"");
+        String format = stream.optBoolean("hls") ? "hls" : "";
+        String direct = stream.optString("directUrl");
+        if (site == online && direct.startsWith("https://") && stream.getString("url").startsWith("/stream/")) {
+            int timeout = Math.max(2000, Math.min(10000, stream.optInt("directTimeoutMs", 6000)));
+            return body("url",direct,"format",format,"relay",url,"directTimeoutMs",timeout);
+        }
+        return body("url",url,"format",format);
     }
     String id(Site site,String key) {
         if (site == online || site == restricted) return key;

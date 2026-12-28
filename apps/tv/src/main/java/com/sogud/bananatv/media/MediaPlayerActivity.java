@@ -112,6 +112,8 @@ public final class MediaPlayerActivity extends Activity {
     private boolean liveWindowFailure;
     private SourceHttp.Scope liveRequest;
     private MediaPanel liveCheckPanel;
+    private JSONObject pendingRelay;
+    private int bufferTimeout = 15000;
     private final Runnable stalled = () -> {
         if (live) liveFailure = getString(R.string.live_timeout);
         playbackFailed();
@@ -208,6 +210,7 @@ public final class MediaPlayerActivity extends Activity {
         load(); main.postDelayed(save, 5000);
     }
     private void load() {
+        pendingRelay = null;
         if (live) { loadLive(); return; }
         if (vodRequest != null) vodRequest.cancel();
         if (playbackTask != null) playbackTask.cancel(true);
@@ -281,7 +284,8 @@ public final class MediaPlayerActivity extends Activity {
             if (remaining <= 0) break;
             try {
                 candidate.stream = engine.resolve(candidate.site, candidate.movie, candidate.line, candidate.episode, request, Math.min(5000, remaining));
-                if (automatic) quality.probe(candidate.site, candidate.movie.lines.get(candidate.line).name, candidate.stream,
+                // A server route already has a fallback. Let the actual decoder test it once.
+                if (automatic && !candidate.stream.has("relay")) quality.probe(candidate.site, candidate.movie.lines.get(candidate.line).name, candidate.stream,
                         Math.max(1, deadline - android.os.SystemClock.elapsedRealtime()), request);
                 return candidate;
             } catch (Exception | LinkageError error) {
@@ -566,7 +570,19 @@ public final class MediaPlayerActivity extends Activity {
         site = candidate.site; movie = candidate.movie; siteKey = site.key; movieId = movie.id;
         line = candidate.line; episode = candidate.episode;
     }
-    private void playbackFailed() { clearLoading(); chooseSource(true); }
+    private void playbackFailed() {
+        if (!live && active && !changingPlayback && pendingRelay != null) {
+            JSONObject next = pendingRelay;
+            pendingRelay = null;
+            if (frameRecorded && player != null) position = Math.max(0, player.getCurrentPosition());
+            changingPlayback = true;
+            showLoading(getString(R.string.media_relay_retry));
+            start(next);
+            return;
+        }
+        clearLoading();
+        chooseSource(true);
+    }
     private void chooseSource(boolean failed) {
         if (live) { chooseLiveLine(failed); return; }
         if (!active || recovering || recoveryPanel != null) return;
@@ -601,6 +617,20 @@ public final class MediaPlayerActivity extends Activity {
             main.post(() -> {
                 if (!active || ticket != generation) return;
                 recovering = false; clearLoading();
+                // Only automate a server handoff for the same signed catalog mapping.
+                // candidates() already checked title, year, type and episode identity.
+                if (failed && originalSite.type >= 0 && engine.server.available()) {
+                    String mapped = engine.server.id(originalSite, originalMovie.id);
+                    for (MediaPlaybackSources.Candidate candidate : alternatives) {
+                        if (candidate.site == engine.server.online && candidate.movie.id.equals(mapped)) {
+                            pauseForChange();
+                            adopt(candidate);
+                            selectFastest = false;
+                            load();
+                            return;
+                        }
+                    }
+                }
                 MediaPanel panel = new MediaPanel(this, getString(R.string.media_switch_source),
                         getString(R.string.media_switch_source_description, time(position)));
                 recoveryPanel = panel;
@@ -644,6 +674,10 @@ public final class MediaPlayerActivity extends Activity {
     private void start(JSONObject source) {
         if (copyingPicture) { waitingStream = source; return; }
         main.removeCallbacks(stalled);
+        // A relay is tied to this exact episode. Do not copy direct headers to it.
+        pendingRelay = !live && site == engine.server.online && source.has("relay")
+                ? ServerClient.body("url",source.optString("relay"),"format",source.optString("format")) : null;
+        bufferTimeout = pendingRelay == null ? 15000 : source.optInt("directTimeoutMs",6000);
         Map<String, String> headers = new HashMap<>(); JSONObject object = source.optJSONObject("header");
         if (object != null) {
             Iterator<String> keys = object.keys();
@@ -705,7 +739,7 @@ public final class MediaPlayerActivity extends Activity {
                 if (!ready && frameRecorded) video.showController();
                 if (ready && player.getPlaybackState() == Player.STATE_BUFFERING && !recovering) {
                     if (bufferingStarted == 0) bufferingStarted = android.os.SystemClock.elapsedRealtime();
-                    main.postDelayed(stalled, 15000);
+                    main.postDelayed(stalled, bufferTimeout);
                 }
             }
             @Override public void onPlaybackStateChanged(int state) {
@@ -722,7 +756,7 @@ public final class MediaPlayerActivity extends Activity {
                 }
                 if (state == Player.STATE_BUFFERING && player.getPlayWhenReady()) {
                     if (frameRecorded) showLoading(getString(R.string.media_buffering));
-                    bufferingStarted = android.os.SystemClock.elapsedRealtime(); main.postDelayed(stalled, 15000);
+                    bufferingStarted = android.os.SystemClock.elapsedRealtime(); main.postDelayed(stalled, bufferTimeout);
                 } else if (state == Player.STATE_READY && bufferingStarted > 0) {
                     if (frameRecorded) clearLoading();
                     if (live) {
